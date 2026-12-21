@@ -7,7 +7,7 @@
 <main><section id="mapwrap"><canvas id="map"></canvas><div class="maptools"><button id="draw">＋ Batas</button><button class="alt" id="done">Selesai</button><button class="alt" id="zoomout">−</button><button class="alt" id="zoomin">＋</button><span class="spacer"></span><button class="alt" id="loc">Lokasi awal</button></div><div class="mapmsg" id="mapmsg">Memuat peta… Jika tile tidak tersedia, coba ganti layer atau periksa koneksi internet.</div><div class="mapcredit" id="credit">© OpenStreetMap</div></section>
 <aside>
 <h3>01 · PETA</h3><div class="row"><div><label>Jenis peta</label><select id="layer"><option value="street">Peta jalan</option><option value="sat">Citra satelit</option></select></div><div><label>Zoom</label><input id="zoomval" value="16" readonly></div></div><div class="hint">Geser peta dengan satu jari. Ketuk tombol Batas, lalu ketuk peta untuk membuat titik sudut lahan. Pinch dua jari untuk zoom.</div><div class="status" id="status">Peta siap. Posisi awal: Bandung.</div>
-<h3>02 · BATAS LAHAN</h3><div class="btns"><button id="draw2">Gambar batas</button><button class="alt" id="clear">Hapus batas</button><button class="alt" id="center">Fokus area</button></div>
+<h3>02 · BATAS LAHAN</h3><div class="btns"><button id="draw2">Gambar batas</button><button class="alt" id="undoPoint">Urungkan titik</button><button class="alt" id="deletePoint">Hapus titik di peta</button><button class="alt" id="clear">Hapus semua batas</button><button class="alt" id="center">Fokus area</button></div><div class="hint">Untuk menghapus satu titik: tekan “Hapus titik di peta”, lalu ketuk titik hijau yang ingin dihapus. “Urungkan titik” menghapus titik terakhir.</div>
 <div class="row"><div><label>Ketinggian AGL (m)</label><input id="alt" type="number" value="60" min="10" max="120"></div><div><label>Kecepatan (m/s)</label><input id="speed" type="number" value="4" min="1" max="12"></div></div>
 <div class="row"><div><label>Front overlap (%)</label><input id="front" type="number" value="80"></div><div><label>Side overlap (%)</label><input id="side" type="number" value="70"></div></div>
 <div class="row"><div><label>Jarak jalur (m)</label><input id="spacing" type="number" value="18"></div><div><label>Interval foto (detik)</label><input id="interval" type="number" value="2" step=".5"></div></div>
@@ -20,7 +20,7 @@
 <script>
 (()=>{
 const canvas=document.getElementById('map'),ctx=canvas.getContext('2d'),wrap=document.getElementById('mapwrap'),$=id=>document.getElementById(id);
-let center={lat:-6.9175,lon:107.6191},zoom=16,drawMode=false,points=[],grid=[],tiles={},drag=null,pinch=null,needs=true;
+let center={lat:-6.9175,lon:107.6191},zoom=16,drawMode=false,deleteMode=false,points=[],grid=[],tiles={},drag=null,pinch=null,needs=true;
 const tileSize=256;
 function size(){let r=wrap.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);canvas.style.width=r.width+'px';canvas.style.height=r.height+'px';ctx.setTransform(d,0,0,d,0,0);needs=true;render()}
 new ResizeObserver(size).observe(wrap);
@@ -45,15 +45,17 @@ let total=grid.reduce((s,l)=>s+dist(l[0],l[1]),0),spd=Math.max(1,+$('speed').val
 function dist(a,b){let R=6371000,rad=x=>x*Math.PI/180,d1=rad(b.lat-a.lat),d2=rad(b.lon-a.lon),q=Math.sin(d1/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(d2/2)**2;return 2*R*Math.asin(Math.sqrt(q))}
 function screenToGeo(x,y){let c=world(center.lat,center.lon,zoom),r=wrap.getBoundingClientRect();return geo(c.x+x-r.width/2,c.y+y-r.height/2,zoom)}
 function pos(e){let r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
-canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);let p=pos(e);if(drawMode){points.push(screenToGeo(p.x,p.y));$('status').textContent='Titik batas '+points.length+' ditambahkan.';render();return}drag={x:p.x,y:p.y,center:{...center},moved:false}});
+canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);let p=pos(e);if(drawMode){points.push(screenToGeo(p.x,p.y));$('status').textContent='Titik batas '+points.length+' ditambahkan.';render();return}if(deleteMode){let best=-1,bestD=22;points.forEach((pt,i)=>{let q=screenPoint(pt),d=Math.hypot(q.x-p.x,q.y-p.y);if(d<bestD){bestD=d;best=i}});if(best>=0){points.splice(best,1);grid=[];deleteMode=false;$('status').textContent='Titik dihapus. Sisa '+points.length+' titik.';render()}else{$('status').textContent='Ketuk tepat pada titik hijau yang ingin dihapus.'}return}drag={x:p.x,y:p.y,center:{...center},moved:false}});
 canvas.addEventListener('pointermove',e=>{if(!drag||drawMode)return;let p=pos(e),dx=p.x-drag.x,dy=p.y-drag.y;if(Math.abs(dx)+Math.abs(dy)>2)drag.moved=true;let c=world(drag.center.lat,drag.center.lon,zoom),g=geo(c.x-dx,c.y-dy,zoom);center=g;render()});
 canvas.addEventListener('pointerup',()=>{drag=null});
 canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(3,Math.min(20,zoom+(e.deltaY<0?1:-1)));render()},{passive:false});
 function zoomBy(n){zoom=Math.max(3,Math.min(20,zoom+n));render()}
 $('zoomin').onclick=()=>zoomBy(1);$('zoomout').onclick=()=>zoomBy(-1);$('loc').onclick=()=>{center={lat:-6.9175,lon:107.6191};zoom=16;render()};
-$('draw').onclick=$('draw2').onclick=()=>{drawMode=true;$('status').textContent='Mode gambar aktif. Ketuk peta untuk menambah titik.'};
-$('done').onclick=()=>{drawMode=false;if(points.length<3)$('status').textContent='Minimal 3 titik diperlukan.';else{$('status').textContent='Batas selesai: '+points.length+' titik.';makeGrid()}};
-$('clear').onclick=()=>{points=[];grid=[];drawMode=false;['area','nlines','length','photos','time','gsd'].forEach(id=>$(id).textContent='—');$('status').textContent='Batas dihapus.';render()};
+$('draw').onclick=$('draw2').onclick=()=>{deleteMode=false;drawMode=true;$('status').textContent='Mode gambar aktif. Ketuk peta untuk menambah titik.'};
+$('undoPoint').onclick=()=>{if(points.length){points.pop();grid=[];$('status').textContent='Titik terakhir diurungkan. Sisa '+points.length+' titik.';render()}else $('status').textContent='Belum ada titik untuk diurungkan.'};
+$('deletePoint').onclick=()=>{drawMode=false;deleteMode=true;$('status').textContent='Mode hapus titik aktif. Ketuk titik hijau yang ingin dihapus.'};
+$('done').onclick=()=>{drawMode=false;deleteMode=false;if(points.length<3)$('status').textContent='Minimal 3 titik diperlukan.';else{$('status').textContent='Batas selesai: '+points.length+' titik.';makeGrid()}};
+$('clear').onclick=()=>{points=[];grid=[];drawMode=false;deleteMode=false;['area','nlines','length','photos','time','gsd'].forEach(id=>$(id).textContent='—');$('status').textContent='Batas dihapus.';render()};
 $('grid').onclick=makeGrid;$('cleargrid').onclick=()=>{grid=[];render();$('status').textContent='Grid dihapus.'};
 $('center').onclick=()=>{if(!points.length)return;center={lat:points.reduce((s,p)=>s+p.lat,0)/points.length,lon:points.reduce((s,p)=>s+p.lon,0)/points.length};zoom=17;render()};
 $('layer').onchange=()=>{tiles={};$('credit').textContent=$('layer').value==='sat'?'Imagery © Esri':'© OpenStreetMap';render()};
