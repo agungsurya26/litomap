@@ -90,7 +90,7 @@ function redraw(){
  markers.forEach(m=>map.removeLayer(m));markers=[];
  if(polygon){map.removeLayer(polygon);polygon=null}
  points.forEach((p,i)=>{
-  let marker=L.marker(p,{draggable:mode==='edit',icon:L.divIcon({className:'',html:'<div class="vertex-icon"></div>',iconSize:[18,18],iconAnchor:[9,9])}).addTo(map);
+  let marker=L.marker(p,{draggable:mode==='edit',icon:L.divIcon({className:'',html:'<div class="vertex-icon"></div>',iconSize:[18,18],iconAnchor:[9,9]})}).addTo(map);
   marker.on('click',()=>{
    if(mode==='delete'){if(points.length<=3){$('status').textContent='Minimal 3 titik harus tersisa.';return}
     snapshot();points.splice(i,1);redraw();$('status').textContent='Titik '+(i+1)+' dihapus.';clearGrid();}
