@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#264653"><title>LitoMap v3.5 — Mission Planner</title>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#264653"><title>LitoMap v3.7 — Mission Planner</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{--ink:#264653;--teal:#299f91;--coral:#ed7054;--paper:#fbf8f3;--sand:#f0e8dc;--line:#e6dbce;--muted:#60747d;--white:#fff}
@@ -15,14 +15,14 @@ label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}input,se
 .metrics{display:grid;grid-template-columns:repeat(4,1fr);background:var(--ink);color:white;border-radius:18px;padding:14px 8px;margin:8px 0 20px}.metric{padding:2px 10px;border-right:1px solid #4c7885}.metric:last-child{border:0}.metric small{display:block;opacity:.65;font-size:9px;letter-spacing:1.5px}.metric b{font-size:18px;display:block;margin-top:4px}
 .takeoff{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);background:white;border-radius:16px;cursor:pointer}.takeoff .ico{width:48px;height:48px;background:var(--sand);border-radius:14px;display:grid;place-items:center;font-size:22px}
 .bottom{position:fixed;bottom:0;left:0;right:0;background:var(--paper);border-top:1px solid var(--line);padding:10px max(18px,env(safe-area-inset-left)) calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;z-index:100}.bottom .back{min-width:110px}.bottom .next{flex:1;font-weight:800}.bottom .caption{position:absolute;top:-30px;left:18px;color:var(--muted);font-size:12px}
-.panel{display:none}.panel.active{display:block}.maptools{position:absolute;z-index:1200;top:12px;right:12px;left:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 100px);pointer-events:auto}.maptools button{font-size:12px;padding:9px 11px;box-shadow:0 2px 8px #0002;position:relative;z-index:1201;touch-action:manipulation}
-.vertex-handle{width:30px;height:30px;border-radius:50%;background:var(--teal);border:3px solid white;color:white;display:flex;align-items:center;justify-content:center;font-weight:850;font-size:12px;box-shadow:0 2px 7px #0006;touch-action:none}.wpt{width:25px;height:25px;border-radius:50%;background:var(--teal);border:3px solid white;color:white;display:grid;place-items:center;font-weight:800;font-size:11px;box-shadow:0 1px 6px #0005}.takeoffpin{width:24px;height:24px;border-radius:50%;background:var(--ink);border:4px solid white;box-shadow:0 1px 6px #0006}
+.panel{display:none}.panel.active{display:block}.maptools{position:absolute;z-index:1200;top:12px;right:12px;left:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 100px);pointer-events:auto}.maptools button{font-size:12px;padding:9px 11px;box-shadow:0 2px 8px #0002;position:relative;z-index:1201;touch-action:manipulation;pointer-events:auto}#gpsToast{display:none;position:absolute;z-index:1300;left:12px;right:12px;bottom:12px;background:#173b46;color:#fff;padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.4;box-shadow:0 3px 14px #0004;pointer-events:none}#gpsToast.show{display:block}
+.leaflet-interactive{cursor:grab}.leaflet-interactive:active{cursor:grabbing}.vertex-handle{width:30px;height:30px;border-radius:50%;background:var(--teal);border:3px solid white;color:white;display:flex;align-items:center;justify-content:center;font-weight:850;font-size:12px;box-shadow:0 2px 7px #0006;touch-action:none}.wpt{width:25px;height:25px;border-radius:50%;background:var(--teal);border:3px solid white;color:white;display:grid;place-items:center;font-weight:800;font-size:11px;box-shadow:0 1px 6px #0005}.takeoffpin{width:24px;height:24px;border-radius:50%;background:var(--ink);border:4px solid white;box-shadow:0 1px 6px #0006}
 .toggle{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}.toggle input{width:22px;min-height:22px}
 .summary{background:var(--sand);padding:14px;border-radius:16px;display:grid;grid-template-columns:1fr 1fr;gap:12px}.summary b{font-size:19px;display:block}
 #status{padding:10px;background:#edf4f1;border-radius:10px;font-size:12px;color:#2c7066;margin:10px 0}
 @media(max-width:800px){main{display:flex;flex-direction:column;height:auto} .mapbox{order:0;height:42vh;min-height:320px}#map{min-height:320px}aside{order:1;overflow:visible;padding:14px 16px 125px;border:0}.bottom{gap:8px}.metrics{margin-top:-2px}.metric{padding:2px 6px}.metric b{font-size:16px}.metric small{font-size:8px}h1{font-size:25px}}
 </style></head><body>
-<header><div><div class="brand">Lito<span>Map</span></div><div class="sub">MISSION PLANNER</div></div><div style="font-size:11px;opacity:.8">v3.5 · 4 LANGKAH</div></header>
+<header><div><div class="brand">Lito<span>Map</span></div><div class="sub">MISSION PLANNER</div></div><div style="font-size:11px;opacity:.8">v3.7 · 4 LANGKAH</div></header>
 <main>
 <aside>
 <div class="metrics"><div class="metric"><small>GSD</small><b id="mGsd">—</b></div><div class="metric"><small>TITIK</small><b id="mPoints">0</b></div><div class="metric"><small>DURASI</small><b id="mTime">—</b></div><div class="metric"><small>BATERAI</small><b id="mBattery">—</b></div></div>
@@ -67,7 +67,7 @@ label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}input,se
 </section>
 <div id="status">Siap. Gambar area pemetaan untuk memulai.</div>
 </aside>
-<section class="mapbox"><div id="map"></div><div class="maptools"><button id="mapDraw">＋ Batas</button><button class="secondary" id="mapRoute">Rute</button><button class="teal" id="locateMe">◎ Lokasi saya</button></div></section>
+<section class="mapbox"><div id="map"></div><div id="gpsToast" role="status" aria-live="polite"></div><div class="maptools"><button id="mapDraw">＋ Batas</button><button class="secondary" id="mapRoute">Rute</button><button class="teal" id="locateMe">◎ Lokasi saya</button></div></section>
 </main>
 <div class="bottom"><div class="caption" id="bottomCaption">Misi dibuat dari 0 titik sudut.</div><button class="secondary back" id="back">Kembali</button><button class="next" id="next">Lanjut</button></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -80,13 +80,48 @@ function n(id,d){let x=Number($(id).value);return Number.isFinite(x)?x:d}
 function hav(a,b){return map.distance(L.latLng(a),L.latLng(b))}
 function setStep(s){step=Math.max(1,Math.min(4,s));for(let i=1;i<=4;i++){$('s'+i).classList.toggle('active',i===step);$('p'+i).className=i<step?'done':i===step?'active':''}$('stepLabel').textContent='LANGKAH '+step+'/4';$('back').disabled=step===1;$('next').textContent=step===4?'Selesai':'Lanjut';$('bottomCaption').textContent='Misi dibuat dari '+areaPts.length+' titik sudut.';if(step===3&&areaPts.length>=3)buildRoute();if(step===4)refreshReview();setTimeout(()=>map.invalidateSize(),100)}
 $('back').onclick=()=>setStep(step-1);$('next').onclick=()=>{if(step===1&&areaPts.length<3){status('Tentukan area minimal 3 titik terlebih dahulu.');return}if(step===3&&route.length<2)buildRoute();if(step<4)setStep(step+1);else status('Periksa checklist, lalu ekspor misi.');};
+let areaPolygon=null,vertexMarkers=[];
+let polygonDrag=null;
+function beginPolygonDrag(e){
+ if(drawing||areaPts.length<3||!e.latlng)return;
+ if(e.originalEvent)L.DomEvent.stopPropagation(e.originalEvent);
+ const start=e.latlng;
+ polygonDrag={startLat:start.lat,startLng:start.lng,original:areaPts.map(p=>p.slice())};
+ map.dragging.disable();
+ status('Menggeser seluruh area… Geser jari untuk memindahkan polygon.');
+ map.on('mousemove touchmove',movePolygonDrag);
+ map.on('mouseup touchend',endPolygonDrag);
+}
+function movePolygonDrag(e){
+ if(!polygonDrag||!e.latlng)return;
+ const dLat=e.latlng.lat-polygonDrag.startLat,dLng=e.latlng.lng-polygonDrag.startLng;
+ areaPts=polygonDrag.original.map(p=>[p[0]+dLat,p[1]+dLng]);
+ if(areaPolygon)areaPolygon.setLatLngs(areaPts);
+ vertexMarkers.forEach((m,i)=>m.setLatLng(areaPts[i]));
+}
+function endPolygonDrag(){
+ if(!polygonDrag)return;
+ polygonDrag=null;
+ map.off('mousemove touchmove',movePolygonDrag);
+ map.off('mouseup touchend',endPolygonDrag);
+ map.dragging.enable();
+ renderArea();
+ if(step>=3&&areaPts.length>=3)buildRoute();else clearRoute();
+ status('Seluruh polygon berhasil dipindahkan. Bentuk dan luas area tetap, rute mengikuti posisi baru.');
+}
 function renderArea(){
- areaLayer.clearLayers();
+ areaLayer.clearLayers();areaPolygon=null;vertexMarkers=[];
  if(areaPts.length){
-  if(areaPts.length>=3)L.polygon(areaPts,{color:'#299f91',weight:3,fillOpacity:.08,interactive:false}).addTo(areaLayer);
+  if(areaPts.length>=3){
+   areaPolygon=L.polygon(areaPts,{color:'#299f91',weight:3,fillColor:'#299f91',fillOpacity:.12,interactive:true});
+   areaPolygon.on('mousedown touchstart',beginPolygonDrag);
+   areaPolygon.bindTooltip('Tekan dan geser untuk memindahkan seluruh area');
+   areaPolygon.addTo(areaLayer);
+  }
   areaPts.forEach((p,i)=>{
    const icon=L.divIcon({className:'',html:'<div class="vertex-handle">'+(i+1)+'</div>',iconSize:[30,30],iconAnchor:[15,15]});
    const marker=L.marker(p,{icon,draggable:true,autoPan:true,autoPanPadding:[45,45],autoPanSpeed:12,riseOnHover:true,keyboard:false,zIndexOffset:1000}).bindTooltip('Geser titik sudut '+(i+1)).addTo(areaLayer);
+   vertexMarkers.push(marker);
    marker.on('dragstart',()=>status('Menggeser titik sudut '+(i+1)+'…'));
    marker.on('dragend',e=>{
     const q=e.target.getLatLng();areaPts[i]=[q.lat,q.lng];renderArea();
@@ -153,8 +188,51 @@ drawRoute();let length=route.slice(1).reduce((s,p,i)=>s+hav(route[i],p),0),secs=
 function drawRoute(){routeLayer.clearLayers();L.polyline(route,{color:'#299f91',weight:4}).addTo(routeLayer);route.forEach((p,i)=>{let marker=L.marker(p,{icon:L.divIcon({className:'',html:'<div class="wpt" style="min-width:25px;height:25px;border:2px solid white;border-radius:50%;background:#ed7054;color:white;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 5px #3338">'+(i+1)+'</div>',iconSize:[25,25],iconAnchor:[12,12]}),draggable:true}).bindTooltip('Waypoint '+(i+1)).addTo(routeLayer);marker.on('dragend',e=>{let q=e.target.getLatLng();route[i]=[q.lat,q.lng];drawRoute();calcStats()})})}
 function calcStats(){missionStats.length=route.slice(1).reduce((s,p,i)=>s+hav(route[i],p),0);missionStats.secs=missionStats.length/Math.max(1,n('speed',8))+route.length*1.5;missionStats.photos=route.length}
 $('makeRoute').onclick=$('mapRoute').onclick=buildRoute;
-function locateUser(){if(!window.isSecureContext){status('GPS memerlukan HTTPS. Buka LitoMap melalui alamat https://.');return}if(!navigator.geolocation){status('Safari tidak menyediakan akses lokasi pada sesi ini.');return}status('Meminta izin lokasi. Pilih Izinkan saat Safari bertanya…');navigator.geolocation.getCurrentPosition(pos=>{const lat=pos.coords.latitude,lng=pos.coords.longitude,acc=pos.coords.accuracy;locLayer.clearLayers();map.setView([lat,lng],18,{animate:true});L.circle([lat,lng],{radius:acc,color:'#299f91',weight:2,fillOpacity:.10}).addTo(locLayer);L.circleMarker([lat,lng],{radius:9,color:'#fff',weight:3,fillColor:'#299f91',fillOpacity:1}).bindTooltip('Lokasi saya · ±'+Math.round(acc)+' m').addTo(locLayer);status('Lokasi ditemukan · akurasi GPS ±'+Math.round(acc)+' meter.');},err=>{const msg=err.code===1?'Izin lokasi ditolak. Buka Pengaturan iPhone > Privasi & Keamanan > Layanan Lokasi > Safari Websites, lalu izinkan saat digunakan.':err.code===2?'Lokasi tidak tersedia. Aktifkan Layanan Lokasi dan coba lagi di area terbuka.':'GPS belum merespons. Pastikan izin Safari aktif lalu coba lagi.';status(msg)},{enableHighAccuracy:true,timeout:30000,maximumAge:0})}
-const locateButton=$('locateMe');locateButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();locateUser()});locateButton.addEventListener('touchend',e=>{e.stopPropagation()},{passive:true});
+let gpsWatchId=null,gpsToastTimer=null;
+function gpsMessage(t,kind='info'){
+  const el=$('gpsToast');
+  if(el){el.textContent=t;el.className='show';clearTimeout(gpsToastTimer);if(kind==='success')gpsToastTimer=setTimeout(()=>el.classList.remove('show'),6500);}
+  status(t);
+}
+function locateUser(){
+  if(!window.isSecureContext){gpsMessage('GPS hanya dapat digunakan melalui HTTPS. Buka https://agungsurya26.github.io/litmap/.');return;}
+  if(!navigator.geolocation){gpsMessage('Fitur GPS tidak tersedia di browser ini. Buka langsung menggunakan Safari, bukan pratinjau/in-app browser.');return;}
+  gpsMessage('Meminta posisi GPS iPhone… Pastikan Layanan Lokasi dan izin Safari aktif.');
+  const options={enableHighAccuracy:true,timeout:60000,maximumAge:0};
+  const success=pos=>{
+    if(gpsWatchId!==null){navigator.geolocation.clearWatch(gpsWatchId);gpsWatchId=null;}
+    const lat=pos.coords.latitude,lng=pos.coords.longitude,acc=pos.coords.accuracy;
+    if(!Number.isFinite(lat)||!Number.isFinite(lng)){gpsMessage('Koordinat GPS tidak valid. Coba tekan Lokasi saya lagi.');return;}
+    locLayer.clearLayers();
+    const here=L.latLng(lat,lng);
+    map.stop();
+    map.setView(here,Math.max(map.getZoom(),18),{animate:false});
+    L.circle(here,{radius:Math.max(5,acc),color:'#299f91',weight:2,fillColor:'#299f91',fillOpacity:.12}).addTo(locLayer);
+    L.circleMarker(here,{radius:10,color:'#fff',weight:4,fillColor:'#299f91',fillOpacity:1}).bindTooltip('LOKASI SAYA · ±'+Math.round(acc)+' m',{permanent:true,direction:'top',offset:[0,-8]}).addTo(locLayer);
+    gpsMessage('Lokasi berhasil diperbarui · akurasi ±'+Math.round(acc)+' meter.', 'success');
+  };
+  const failure=err=>{
+    let msg;
+    if(err.code===1)msg='Izin lokasi ditolak. iPhone: Pengaturan > Privasi & Keamanan > Layanan Lokasi > aktifkan. Lalu Safari Websites > Saat Menggunakan App. Muat ulang halaman.';
+    else if(err.code===2)msg='GPS tidak dapat menentukan posisi. Aktifkan Layanan Lokasi, matikan mode pesawat bila perlu, lalu coba di area terbuka.';
+    else msg='GPS belum merespons (timeout). Tekan Lokasi saya sekali lagi dan tunggu hingga 60 detik.';
+    gpsMessage(msg);
+  };
+  try{
+    navigator.geolocation.getCurrentPosition(success,err=>{
+      failure(err);
+      // Safari sometimes needs a fresh GPS fix; start a watch as a second attempt.
+      if(err.code===3){
+        gpsWatchId=navigator.geolocation.watchPosition(success,failure,{enableHighAccuracy:true,timeout:60000,maximumAge:10000});
+      }
+    },options);
+  }catch(e){gpsMessage('Gagal mengakses GPS: '+(e.message||'kesalahan browser')+'. Buka halaman langsung di Safari.');}
+}
+const locateButton=$('locateMe');
+if(locateButton){
+  ['pointerdown','touchstart','mousedown'].forEach(ev=>locateButton.addEventListener(ev,e=>e.stopPropagation(),{passive:true}));
+  locateButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();locateUser();});
+}
 function refreshReview(){if(route.length<2)buildRoute();let st=missionStats;$('rArea').textContent=$('area').textContent;$('rPoints').textContent=route.length;$('rLength').textContent=st.length>1000?(st.length/1000).toFixed(2)+' km':Math.round(st.length)+' m';$('rDuration').textContent=Math.ceil(st.secs/60)+' menit';$('rPhotos').textContent=st.photos;$('rBattery').textContent=Math.max(1,Math.ceil(st.secs/(selectedProfile().flight*60*.70)))+' baterai'}
 function xmlEsc(s){return String(s).replace(/[<>&'"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c]))}
 function kml(){if(route.length<2)throw Error('Buat rute dahulu');let coords=route.map(p=>p[1]+','+p[0]+',0').join(' '),poly=areaPts.map(p=>p[1]+','+p[0]+',0').join(' ');return `<?xml version="1.0"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>LitoMap Mission</name><Placemark><name>Area</name><Polygon><outerBoundaryIs><LinearRing><coordinates>${poly} ${areaPts[0][1]},${areaPts[0][0]},0</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark><Placemark><name>Rute</name><LineString><coordinates>${coords}</coordinates></LineString></Placemark>${route.map((p,i)=>`<Placemark><name>Waypoint ${i+1}</name><Point><coordinates>${p[1]},${p[0]},0</coordinates></Point></Placemark>`).join('')}</Document></kml>`}
