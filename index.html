@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#264653"><title>LitoMap v3.20</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#264653"><meta name="application-name" content="LitoMap"><title>LitoMap</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="LitoMap"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
 :root{--ink:#264653;--teal:#299f91;--coral:#ed7054;--paper:#fbf8f3;--sand:#f0e8dc;--line:#e6dbce;--muted:#60747d;--white:#fff}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -22,7 +22,7 @@ label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}input,se
 #status{padding:10px;background:#edf4f1;border-radius:10px;font-size:12px;color:#2c7066;margin:10px 0}
 @media(max-width:800px){main{display:flex;flex-direction:column;height:auto} .mapbox{order:0;height:42vh;min-height:320px}#map{min-height:320px}aside{order:1;overflow:visible;padding:14px 16px 125px;border:0}.bottom{gap:8px}.metrics{margin-top:-2px}.metric{padding:2px 6px}.metric b{font-size:16px}.metric small{font-size:8px}h1{font-size:25px}}
 </style></head><body>
-<header><div><div class="brand">Lito<span>Map</span></div><div class="sub">MISSION PLANNER</div></div><div style="font-size:11px;opacity:.8">v3.20</div></header>
+<header><div><div class="brand">Lito<span>Map</span></div><div class="sub">MISSION PLANNER</div></div><div style="font-size:11px;opacity:.8">v3.21</div></header>
 <main>
 <aside>
 <div class="metrics"><div class="metric"><small>GSD</small><b id="mGsd">—</b></div><div class="metric"><small>TITIK</small><b id="mPoints">0</b></div><div class="metric"><small>DURASI</small><b id="mTime">—</b></div><div class="metric"><small>BATERAI</small><b id="mBattery">—</b></div></div>
@@ -210,13 +210,91 @@ $('drone').addEventListener('change',()=>{$('customCamera').style.display=$('dro
 function xy(p,o){let R=6378137;return [(p[1]-o[1])*Math.PI/180*R*Math.cos(o[0]*Math.PI/180),(p[0]-o[0])*Math.PI/180*R]}
 function ll(p,o){let R=6378137;return [o[0]+p[1]/R*180/Math.PI,o[1]+p[0]/(R*Math.cos(o[0]*Math.PI/180))*180/Math.PI]}
 $('doubleGrid').addEventListener('change',()=>{if(step===3&&areaPts.length>=3)buildRoute()});
-function setHeading(value,refresh=true){const a=((Math.round(Number(value)||0)%360)+360)%360;$('heading').value=a;$('rotateAngle').value=a;$('rotateValue').textContent=a+'°';if(refresh&&step===3&&areaPts.length>=3)buildRoute()}
-$('rotateAngle').addEventListener('input',e=>setHeading(e.target.value,false));$('rotateAngle').addEventListener('change',e=>setHeading(e.target.value,true));$('heading').addEventListener('change',e=>setHeading(e.target.value,true));$('rotateMinus').onclick=()=>setHeading(n('heading',0)-15,true);$('rotatePlus').onclick=()=>setHeading(n('heading',0)+15,true);$('rotateReset').onclick=()=>setHeading(0,true);
-function buildRoute(){if(areaPts.length<3){status('Gambar area minimal 3 titik.');return}clearRoute();let origin=areaPts[0],th=n('heading',0)*Math.PI/180,u=[Math.cos(th),Math.sin(th)],v=[-Math.sin(th),Math.cos(th)],poly=areaPts.map(p=>{let q=xy(p,origin);return[q[0]*u[0]+q[1]*u[1],q[0]*v[0]+q[1]*v[1]]}),min=Math.min(...poly.map(p=>p[1])),max=Math.max(...poly.map(p=>p[1])),sp=Math.max(2,n('spacing',20)),ys=[];for(let y=min+sp/2;y<=max;y+=sp)ys.push(y);if(!ys.length)ys=[(min+max)/2];let rows=[];ys.forEach(y=>{let xs=[];for(let i=0,j=poly.length-1;i<poly.length;j=i++){let a=poly[j],b=poly[i];if((a[1]<=y&&b[1]>y)||(b[1]<=y&&a[1]>y))xs.push(a[0]+(y-a[1])*(b[0]-a[0])/(b[1]-a[1]))}xs.sort((a,b)=>a-b);for(let i=0;i+1<xs.length;i+=2)if(xs[i+1]-xs[i]>.5)rows.push([xs[i],y,xs[i+1],y])});
-let addRows=(arr,offset=0)=>arr.forEach((r,i)=>{let a=[r[0],r[1]],b=[r[2],r[3]];if((i+offset)%2)[a,b]=[b,a];let A=ll([a[0]*u[0]+a[1]*v[0],a[0]*u[1]+a[1]*v[1]],origin),B=ll([b[0]*u[0]+b[1]*v[0],b[0]*u[1]+b[1]*v[1]],origin);if(route.length)route.push(A);else route.push(A);let leg=hav(A,B);let prof=selectedProfile(),sensorH=prof.sensor*.75,focal=Math.max(.1,prof.focal),footprint= n('alt',80)*sensorH/focal,overlap=Math.min(95,Math.max(0,n('front',80)))/100;let photoStep=Math.max(2,Math.min(n('speed',8)*Math.max(.5,n('interval',2)),footprint*(1-overlap)));let count=pathType==='turn'?1:Math.max(1,Math.ceil(leg/photoStep));for(let k=1;k<=count;k++){let t=k/count;route.push([A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t])}});
-addRows(rows);if($('doubleGrid').checked){let second=areaPts.map(p=>{let q=xy(p,origin);return[-q[0]*u[1]+q[1]*u[0],q[0]*u[0]+q[1]*u[1]]}),mi=Math.min(...second.map(p=>p[1])),ma=Math.max(...second.map(p=>p[1])),ys2=[];for(let y=mi+sp/2;y<=ma;y+=sp)ys2.push(y);let r2=[];ys2.forEach(y=>{let xs=[];for(let i=0,j=second.length-1;i<second.length;j=i++){let a=second[j],b=second[i];if((a[1]<=y&&b[1]>y)||(b[1]<=y&&a[1]>y))xs.push(a[0]+(y-a[1])*(b[0]-a[0])/(b[1]-a[1]))}xs.sort((a,b)=>a-b);for(let i=0;i+1<xs.length;i+=2)if(xs[i+1]-xs[i]>.5)r2.push([y,xs[i],y,xs[i+1]])});addRows(r2,rows.length)}
-route=route.filter((p,i)=>i===0||hav(p,route[i-1])>.5);if(pathType==='turn'){let turn=[];route.forEach((p,i)=>{if(i%2===0||i===route.length-1)turn.push(p)});route=turn}
-drawRoute();let length=route.slice(1).reduce((s,p,i)=>s+hav(route[i],p),0),secs=length/Math.max(1,n('speed',8))+route.length*1.5,photos=pathType==='full'?Math.ceil(length/(n('speed',8)*n('interval',2)))+route.length:route.length;missionStats={length,secs,photos};$('mPoints').textContent=route.length;$('mTime').textContent=Math.ceil(secs/60)+' mnt';$('mBattery').textContent=Math.max(1,Math.ceil(secs/(selectedProfile().flight*60*.70)))+'×';map.fitBounds(L.latLngBounds(route).pad(.2));status('Jalur otomatis dibuat: '+route.length+' waypoint. Titik foto disebar sepanjang setiap jalur sapuan; gimbal pitch ekspor: '+n('gimbal',-90)+'°. Periksa kompatibilitas drone sebelum ekspor.');}
+function setHeading(value,refresh=true){
+ const a=((Math.round(Number(value)||0)%360)+360)%360;
+ $('heading').value=a;$('rotateAngle').value=a;$('rotateValue').textContent=a+'°';
+ if(refresh&&step===3&&areaPts.length>=3)buildRoute();
+}
+$('rotateAngle').addEventListener('input',e=>setHeading(e.target.value,true));
+$('rotateAngle').addEventListener('change',e=>setHeading(e.target.value,true));
+$('heading').addEventListener('input',e=>setHeading(e.target.value,true));
+$('heading').addEventListener('change',e=>setHeading(e.target.value,true));
+$('rotateMinus').onclick=()=>setHeading(n('heading',0)-15,true);
+$('rotatePlus').onclick=()=>setHeading(n('heading',0)+15,true);
+$('rotateReset').onclick=()=>setHeading(0,true);
+$('doubleGrid').addEventListener('change',()=>{
+ if(step===3&&areaPts.length>=3)buildRoute();
+ else status($('doubleGrid').checked?'Double Grid aktif. Rute silang akan dibuat saat masuk Langkah 3.':'Double Grid nonaktif.');
+});
+function buildRoute(){
+ if(areaPts.length<3){status('Gambar area minimal 3 titik.');return}
+ clearRoute();
+ const origin=areaPts[0],theta=n('heading',0)*Math.PI/180;
+ const spacing=Math.max(2,n('spacing',20));
+ const prof=selectedProfile();
+ const sensorH=prof.sensor*.75,focal=Math.max(.1,prof.focal);
+ const footprint=n('alt',80)*sensorH/focal;
+ const overlap=Math.min(95,Math.max(0,n('front',80)))/100;
+ const photoStep=Math.max(2,Math.min(n('speed',8)*Math.max(.5,n('interval',2)),footprint*(1-overlap)));
+ const sweepAngles=$('doubleGrid').checked?[theta,theta+Math.PI/2]:[theta];
+ let allRoute=[];
+ function makeSweep(angle,passIndex){
+  const u=[Math.cos(angle),Math.sin(angle)],v=[-Math.sin(angle),Math.cos(angle)];
+  const projected=areaPts.map(p=>{
+   const q=xy(p,origin);
+   return [q[0]*u[0]+q[1]*u[1],q[0]*v[0]+q[1]*v[1]];
+  });
+  const minV=Math.min(...projected.map(p=>p[1]));
+  const maxV=Math.max(...projected.map(p=>p[1]));
+  const scan=[];
+  for(let y=minV+spacing/2;y<=maxV;y+=spacing){
+   const xs=[];
+   for(let i=0,j=projected.length-1;i<projected.length;j=i++){
+    const a=projected[j],b=projected[i];
+    if((a[1]<=y&&b[1]>y)||(b[1]<=y&&a[1]>y))
+     xs.push(a[0]+(y-a[1])*(b[0]-a[0])/(b[1]-a[1]));
+   }
+   xs.sort((a,b)=>a-b);
+   for(let i=0;i+1<xs.length;i+=2){
+    if(xs[i+1]-xs[i]>.5)scan.push([xs[i],y,xs[i+1],y]);
+   }
+  }
+  scan.forEach((seg,index)=>{
+   let a=[seg[0],seg[1]],b=[seg[2],seg[3]];
+   if((index+passIndex)%2)[a,b]=[b,a];
+   const toGeo=p=>{
+    const q=[p[0]*u[0]+p[1]*v[0],p[0]*u[1]+p[1]*v[1]];
+    return ll(q,origin);
+   };
+   const A=toGeo(a),B=toGeo(b);
+   if(!allRoute.length||hav(allRoute[allRoute.length-1],A)>.5)allRoute.push(A);
+   const leg=hav(A,B);
+   const count=pathType==='turn'?1:Math.max(1,Math.ceil(leg/photoStep));
+   for(let k=1;k<=count;k++){
+    const t=k/count;
+    allRoute.push([A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t]);
+   }
+  });
+ }
+ sweepAngles.forEach((angle,i)=>makeSweep(angle,i));
+ route=allRoute.filter((p,i)=>i===0||hav(p,allRoute[i-1])>.5);
+ if(pathType==='turn'){
+  const turns=[];
+  route.forEach((p,i)=>{if(i===0||i===route.length-1||i%2===0)turns.push(p)});
+  route=turns;
+ }
+ if(route.length<2){status('Grid tidak menghasilkan jalur. Perbesar area atau kurangi jarak antarjalur.');return}
+ drawRoute();
+ const length=route.slice(1).reduce((sum,p,i)=>sum+hav(route[i],p),0);
+ const secs=length/Math.max(1,n('speed',8))+route.length*1.5;
+ const photos=pathType==='full'?route.length:0;
+ missionStats={length,secs,photos};
+ $('mPoints').textContent=route.length;
+ $('mTime').textContent=Math.ceil(secs/60)+' mnt';
+ $('mBattery').textContent=Math.max(1,Math.ceil(secs/(selectedProfile().flight*60*.70)))+'×';
+ map.fitBounds(L.latLngBounds(route).pad(.2));
+ status('Rute diperbarui: '+route.length+' waypoint · rotasi '+n('heading',0)+'° · '+($('doubleGrid').checked?'Double Grid aktif (2 arah silang).':'Single Grid (1 arah).'));
+}
 function drawRoute(){routeLayer.clearLayers();L.polyline(route,{color:'#299f91',weight:4}).addTo(routeLayer);route.forEach((p,i)=>{let marker=L.marker(p,{icon:L.divIcon({className:'',html:'<div class="wpt" style="min-width:25px;height:25px;border:2px solid white;border-radius:50%;background:#ed7054;color:white;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 5px #3338">'+(i+1)+'</div>',iconSize:[25,25],iconAnchor:[12,12]}),draggable:true}).bindTooltip('Waypoint '+(i+1)).addTo(routeLayer);marker.on('dragend',e=>{let q=e.target.getLatLng();route[i]=[q.lat,q.lng];drawRoute();calcStats()})})}
 function calcStats(){missionStats.length=route.slice(1).reduce((s,p,i)=>s+hav(route[i],p),0);missionStats.secs=missionStats.length/Math.max(1,n('speed',8))+route.length*1.5;missionStats.photos=route.length}
 $('makeRoute').onclick=$('mapRoute').onclick=buildRoute;

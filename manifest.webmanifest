@@ -1,0 +1,8 @@
+{
+  "name": "LitoMap",
+  "short_name": "LitoMap",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fbf8f3",
+  "theme_color": "#264653"
+}
