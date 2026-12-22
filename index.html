@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#264653"><title>LitoMap v3.14 — Lito X1 KMZ Only</title>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#264653"><title>LitoMap v3.16 — Lito X1 KMZ Export Fix</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
 :root{--ink:#264653;--teal:#299f91;--coral:#ed7054;--paper:#fbf8f3;--sand:#f0e8dc;--line:#e6dbce;--muted:#60747d;--white:#fff}
@@ -22,7 +22,7 @@ label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}input,se
 #status{padding:10px;background:#edf4f1;border-radius:10px;font-size:12px;color:#2c7066;margin:10px 0}
 @media(max-width:800px){main{display:flex;flex-direction:column;height:auto} .mapbox{order:0;height:42vh;min-height:320px}#map{min-height:320px}aside{order:1;overflow:visible;padding:14px 16px 125px;border:0}.bottom{gap:8px}.metrics{margin-top:-2px}.metric{padding:2px 6px}.metric b{font-size:16px}.metric small{font-size:8px}h1{font-size:25px}}
 </style></head><body>
-<header><div><div class="brand">Lito<span>Map</span></div><div class="sub">MISSION PLANNER</div></div><div style="font-size:11px;opacity:.8">v3.14 · LITO X1 · RC-N3 · KMZ ONLY</div></header>
+<header><div><div class="brand">Lito<span>Map</span></div><div class="sub">MISSION PLANNER</div></div><div style="font-size:11px;opacity:.8">v3.16 · LITO X1 · RC-N3 · KMZ ONLY</div></header>
 <main>
 <aside>
 <div class="metrics"><div class="metric"><small>GSD</small><b id="mGsd">—</b></div><div class="metric"><small>TITIK</small><b id="mPoints">0</b></div><div class="metric"><small>DURASI</small><b id="mTime">—</b></div><div class="metric"><small>BATERAI</small><b id="mBattery">—</b></div></div>
@@ -62,7 +62,7 @@ label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}input,se
 </section>
 <section class="panel" id="s4"><h1>Periksa misi</h1><div class="summary"><div>Luas area<b id="rArea">—</b></div><div>Waypoint<b id="rPoints">—</b></div><div>Panjang rute<b id="rLength">—</b></div><div>Durasi estimasi<b id="rDuration">—</b></div><div>Estimasi foto<b id="rPhotos">—</b></div><div>Baterai<b id="rBattery">—</b></div></div>
 <h2>Checklist sebelum terbang</h2><div class="card"><label><input type="checkbox" class="check"> Ruang udara dan izin penerbangan sudah diperiksa</label><label><input type="checkbox" class="check"> Cuaca dan angin aman</label><label><input type="checkbox" class="check"> Baterai, RTH, kompas dan GNSS siap</label><label><input type="checkbox" class="check"> Obstacle, kabel, pohon dan orang sudah diperiksa</label><label><input type="checkbox" class="check"> Misi sudah diverifikasi di aplikasi DJI yang kompatibel</label></div>
-<div class="buttons"><button type="button" class="teal" id="exportKmz">EKSPOR KMZ / WPML</button></div>
+<div class="buttons"><button class="teal" id="exportKmz">EKSPOR KMZ / WPML</button></div>
 <div class="buttons"><button class="secondary" id="exportJson">Simpan ringkasan JSON</button></div>
 <p class="small">Lito X1: identitas drone memakai referensi KMZ DroneNation yang Anda kirim (68/0). Ekspor tersedia; bila punya template DJI Fly asli, muat untuk mengganti referensi. Gimbal -90° dibuat melalui action WPML. Periksa hasil di DJI Fly sebelum terbang.</p>
 </section>
@@ -239,13 +239,37 @@ if(locateButton){
 }
 function refreshReview(){if(route.length<2)buildRoute();let st=missionStats;$('rArea').textContent=$('area').textContent;$('rPoints').textContent=route.length;$('rLength').textContent=st.length>1000?(st.length/1000).toFixed(2)+' km':Math.round(st.length)+' m';$('rDuration').textContent=Math.ceil(st.secs/60)+' menit';$('rPhotos').textContent=st.photos;$('rBattery').textContent=Math.max(1,Math.ceil(st.secs/(selectedProfile().flight*60*.70)))+' baterai'}
 function xmlEsc(s){return String(s).replace(/[<>&'"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c]))}
+function kml(){if(route.length<2)throw Error('Buat rute dahulu');let coords=route.map(p=>p[1]+','+p[0]+',0').join(' '),poly=areaPts.map(p=>p[1]+','+p[0]+',0').join(' ');return `<?xml version="1.0"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>LitoMap Mission</name><Placemark><name>Area</name><Polygon><outerBoundaryIs><LinearRing><coordinates>${poly} ${areaPts[0][1]},${areaPts[0][0]},0</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark><Placemark><name>Rute</name><LineString><coordinates>${coords}</coordinates></LineString></Placemark>${route.map((p,i)=>`<Placemark><name>Waypoint ${i+1}</name><Point><coordinates>${p[1]},${p[0]},0</coordinates></Point></Placemark>`).join('')}</Document></kml>`}
 function download(name,data,type='application/octet-stream'){
   const blob=data instanceof Blob?data:new Blob([data],{type});
   const u=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=u;a.download=name;a.textContent='Unduh '+name;
-  a.style.cssText='display:inline-block;margin:10px 8px 4px 0;padding:12px 16px;background:#299f91;color:white;border-radius:10px;font-weight:700;text-decoration:none;word-break:break-word';
-  const box=$('status');box.replaceChildren();const msg=document.createElement('div');msg.textContent='KMZ siap dibuat. Jika unduhan tidak dimulai otomatis, ketuk tautan Simpan KMZ di bawah ini.';box.appendChild(msg);box.appendChild(a);
-  a.addEventListener('click',()=>setTimeout(()=>URL.revokeObjectURL(u),120000),{once:true});
+  a.style.cssText='display:inline-block;margin:10px 8px 4px 0;padding:14px 18px;background:#299f91;color:white;border-radius:10px;font-weight:800;text-decoration:none;word-break:break-word';
+  const box=$('status');box.replaceChildren();
+  const msg=document.createElement('div');
+  msg.textContent='File KMZ sudah dibuat ('+(blob.size/1024).toFixed(1)+' KB). Ketuk tombol hijau untuk mengunduh. Di iPhone, bila file terbuka sebagai pratinjau, gunakan Bagikan > Simpan ke File.';
+  box.appendChild(msg);box.appendChild(a);
+  const save=document.createElement('button');
+  save.type='button';save.textContent='Bagikan / Simpan KMZ ke File';
+  save.style.cssText='display:inline-block;margin:10px 8px 4px 0;padding:14px 18px;background:#ed7054;color:#182b32;border:0;border-radius:10px;font-weight:800';
+  save.onclick=async()=>{
+    try{
+      const file=new File([blob],name,{type:blob.type||'application/vnd.google-earth.kmz'});
+      if(navigator.share && (!navigator.canShare || navigator.canShare({files:[file]}))){
+        await navigator.share({files:[file],title:name});
+      }else{
+        a.click();
+        msg.textContent='Unduhan dimulai. Jika tidak muncul, tekan tautan hijau dan pilih Bagikan > Simpan ke File.';
+      }
+    }catch(err){
+      if(err && err.name==='AbortError') return;
+      msg.textContent='Berbagi tidak tersedia di browser ini. Ketuk tautan hijau, lalu pilih Bagikan > Simpan ke File. '+(err&&err.message?err.message:'');
+    }
+  };
+  box.appendChild(save);
+  // Desktop browsers download immediately. On iOS the visible share/save control is the reliable fallback.
+  try{a.click();}catch(e){}
+  setTimeout(()=>URL.revokeObjectURL(u),10*60*1000);
 }
 
 function makeStoredZip(files){
@@ -268,7 +292,7 @@ $('djiTemplateFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;t
 $('exportJson').onclick=()=>download('litomap-ringkasan.json',JSON.stringify({area:areaPts,route,settings:{alt:n('alt',80),speed:n('speed',8),front:n('front',80),side:n('side',70),spacing:n('spacing',20),type,pathType},stats:missionStats},null,2),'application/json');
 $('exportKmz').onclick=async()=>{try{
 if(route.length<2)throw Error('Buat rute dahulu.');
-
+if($('drone').value==='lito-x1'&&!djiTemplateMeta)throw Error('Referensi drone belum tersedia. Muat KMZ contoh DroneNation atau DJI Fly terlebih dahulu.');
 let wp='http://www.uav.com/wpmz/1.0.2',alt=n('alt',80),speed=n('speed',8),drone=djiTemplateMeta?Number(djiTemplateMeta.droneEnumValue):selectedProfile().enum,subDrone=djiTemplateMeta?Number(djiTemplateMeta.droneSubEnumValue||0):0,stamp=Math.floor(Date.now()/1000);
 let tag=(name,value)=>`<wpml:${name}>${value}</wpml:${name}>`;
 let pitch=-90;
