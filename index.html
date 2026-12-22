@@ -22,7 +22,7 @@ label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}input,se
 #status{padding:10px;background:#edf4f1;border-radius:10px;font-size:12px;color:#2c7066;margin:10px 0}
 @media(max-width:800px){main{display:flex;flex-direction:column;height:auto} .mapbox{order:0;height:42vh;min-height:320px}#map{min-height:320px}aside{order:1;overflow:visible;padding:14px 16px 125px;border:0}.bottom{gap:8px}.metrics{margin-top:-2px}.metric{padding:2px 6px}.metric b{font-size:16px}.metric small{font-size:8px}h1{font-size:25px}}
 </style></head><body>
-<header><div><div class="brand">Lito<span>Map</span></div><div class="sub">MISSION PLANNER</div></div><div style="font-size:11px;opacity:.8">v3.21</div></header>
+<header><div><div class="brand">Lito<span>Map</span></div><div class="sub">MISSION PLANNER</div></div><div style="font-size:11px;opacity:.8">v3.22</div></header>
 <main>
 <aside>
 <div class="metrics"><div class="metric"><small>GSD</small><b id="mGsd">—</b></div><div class="metric"><small>TITIK</small><b id="mPoints">0</b></div><div class="metric"><small>DURASI</small><b id="mTime">—</b></div><div class="metric"><small>BATERAI</small><b id="mBattery">—</b></div></div>
@@ -57,7 +57,7 @@ label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}input,se
 <section class="panel" id="s3"><h1>Pola terbang</h1>
 <h3>Jenis jalur</h3><div class="choice" id="pathType"><button class="selected" data-v="full">Full<br><span class="small">Titik foto</span></button><button data-v="turn">Turn Only<br><span class="small">Titik belok</span></button></div>
 <div class="card"><div class="toggle"><div><b>Double Grid</b><div class="small">Jalur silang untuk model 3D</div></div><input id="doubleGrid" type="checkbox"></div><div class="toggle"><div><b>Terrain Following</b><div class="small">Ketinggian mengikuti kontur tanah (perlu data elevasi)</div></div><input id="terrain" type="checkbox"></div></div>
-<div class="rotatebox"><div class="rotatehead"><span>↻ Rotasi jalur terbang</span><b id="rotateValue">0°</b></div><input id="rotateAngle" type="range" min="0" max="359" step="1" value="0" aria-label="Rotasi jalur terbang"><div class="rotatefoot"><span>0°</span><span>Putar grid pada area</span><span>359°</span></div><div class="buttons"><button type="button" class="secondary" id="rotateMinus">−15°</button><button type="button" class="secondary" id="rotatePlus">+15°</button><button type="button" class="secondary" id="rotateReset">Reset</button></div></div><div class="card"><h3 style="margin-top:0">Pengaturan lanjutan</h3><div class="row"><div><label>Arah terbang (°)</label><input id="heading" type="number" value="0" min="0" max="359"></div><div><label>Gimbal pitch (°)</label><input id="gimbal" type="number" value="-90"></div></div><div class="row"><div><label>Sinyal hilang</label><select id="lost"><option value="goBack">RTH</option><option value="hover">Hover</option></select></div><div><label>Setelah selesai</label><select id="finishAction"><option value="goHome">RTH</option><option value="noAction">Hover</option><option value="land">Mendarat</option></select></div></div></div>
+<div class="rotatebox"><div class="rotatehead"><span>↻ Rotasi jalur terbang</span><b id="rotateValue">0°</b></div><input id="rotateAngle" type="range" min="0" max="359" step="1" value="0" aria-label="Rotasi jalur terbang"><div class="rotatefoot"><span>0°</span><span>Geser untuk memutar grid</span><span>359°</span></div><div class="small" id="rotationHint" aria-live="polite">Sudut aktif: 0°</div><div class="buttons"><button type="button" class="secondary" id="rotateMinus">−15°</button><button type="button" class="secondary" id="rotatePlus">+15°</button><button type="button" class="secondary" id="rotateReset">Reset</button></div></div><div class="card"><h3 style="margin-top:0">Pengaturan lanjutan</h3><div class="row"><div><label>Arah terbang (°)</label><input id="heading" type="number" value="0" min="0" max="359"></div><div><label>Gimbal pitch (°)</label><input id="gimbal" type="number" value="-90"></div></div><div class="row"><div><label>Sinyal hilang</label><select id="lost"><option value="goBack">RTH</option><option value="hover">Hover</option></select></div><div><label>Setelah selesai</label><select id="finishAction"><option value="goHome">RTH</option><option value="noAction">Hover</option><option value="land">Mendarat</option></select></div></div></div>
 <div class="buttons"><button class="teal" id="makeRoute">Buat / perbarui rute</button></div>
 </section>
 <section class="panel" id="s4"><h1>Periksa misi</h1><div class="summary"><div>Luas area<b id="rArea">—</b></div><div>Waypoint<b id="rPoints">—</b></div><div>Panjang rute<b id="rLength">—</b></div><div>Durasi estimasi<b id="rDuration">—</b></div><div>Estimasi foto<b id="rPhotos">—</b></div><div>Baterai<b id="rBattery">—</b></div></div>
@@ -209,19 +209,25 @@ $('drone').addEventListener('change',()=>{$('customCamera').style.display=$('dro
 ['alt','front','side','speed','spacing','interval'].forEach(id=>$(id).addEventListener('change',()=>{calcGsd();if(step===3&&areaPts.length>=3)buildRoute()}));calcGsd();
 function xy(p,o){let R=6378137;return [(p[1]-o[1])*Math.PI/180*R*Math.cos(o[0]*Math.PI/180),(p[0]-o[0])*Math.PI/180*R]}
 function ll(p,o){let R=6378137;return [o[0]+p[1]/R*180/Math.PI,o[1]+p[0]/(R*Math.cos(o[0]*Math.PI/180))*180/Math.PI]}
-$('doubleGrid').addEventListener('change',()=>{if(step===3&&areaPts.length>=3)buildRoute()});
-function setHeading(value,refresh=true){
+function applyRotation(value,refresh=true){
  const a=((Math.round(Number(value)||0)%360)+360)%360;
- $('heading').value=a;$('rotateAngle').value=a;$('rotateValue').textContent=a+'°';
+ const slider=$('rotateAngle'), heading=$('heading'), label=$('rotateValue');
+ if(heading)heading.value=String(a);
+ if(label)label.textContent=a+'°'; const hint=$('rotationHint'); if(hint)hint.textContent='Sudut aktif: '+a+'°';
+ // Do not assign slider.value while Safari is handling its own drag event.
  if(refresh&&step===3&&areaPts.length>=3)buildRoute();
 }
-$('rotateAngle').addEventListener('input',e=>setHeading(e.target.value,true));
-$('rotateAngle').addEventListener('change',e=>setHeading(e.target.value,true));
-$('heading').addEventListener('input',e=>setHeading(e.target.value,true));
-$('heading').addEventListener('change',e=>setHeading(e.target.value,true));
-$('rotateMinus').onclick=()=>setHeading(n('heading',0)-15,true);
-$('rotatePlus').onclick=()=>setHeading(n('heading',0)+15,true);
-$('rotateReset').onclick=()=>setHeading(0,true);
+$('rotateAngle').addEventListener('input',e=>applyRotation(e.target.value,true));
+$('rotateAngle').addEventListener('change',e=>applyRotation(e.target.value,true));
+$('heading').addEventListener('input',e=>{
+ const a=((Math.round(Number(e.target.value)||0)%360)+360)%360;
+ $('rotateAngle').value=String(a);
+ applyRotation(a,true);
+});
+$('heading').addEventListener('change',e=>applyRotation(e.target.value,true));
+$('rotateMinus').onclick=()=>applyRotation(n('heading',0)-15,true);
+$('rotatePlus').onclick=()=>applyRotation(n('heading',0)+15,true);
+$('rotateReset').onclick=()=>{ $('rotateAngle').value='0'; applyRotation(0,true); };
 $('doubleGrid').addEventListener('change',()=>{
  if(step===3&&areaPts.length>=3)buildRoute();
  else status($('doubleGrid').checked?'Double Grid aktif. Rute silang akan dibuat saat masuk Langkah 3.':'Double Grid nonaktif.');
@@ -403,5 +409,5 @@ $('import').onclick=()=>$('file').click();$('file').onchange=async e=>{let f=e.t
 $('searchBtn').onclick=async()=>{let q=$('searchText').value.trim();if(!q)return;try{let r=await fetch('https://nominatim.openstreetmap.org/search?format=json&q='+encodeURIComponent(q));let a=await r.json();if(!a.length)throw Error('Lokasi tidak ditemukan');map.setView([+a[0].lat,+a[0].lon],17);status('Lokasi ditemukan: '+a[0].display_name)}catch(e){status('Pencarian gagal. Coba nama lokasi lebih spesifik.')}};
 calcGsd();setStep(1);
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
-setHeading(n('heading',0),false);
+applyRotation(n('heading',0),false);
 </script></body></html>
