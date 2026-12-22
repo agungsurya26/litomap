@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#264653"><title>LitoMap v3.4 — Mission Planner</title>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#264653"><title>LitoMap v3.5 — Mission Planner</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{--ink:#264653;--teal:#299f91;--coral:#ed7054;--paper:#fbf8f3;--sand:#f0e8dc;--line:#e6dbce;--muted:#60747d;--white:#fff}
@@ -16,20 +16,20 @@ label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}input,se
 .takeoff{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);background:white;border-radius:16px;cursor:pointer}.takeoff .ico{width:48px;height:48px;background:var(--sand);border-radius:14px;display:grid;place-items:center;font-size:22px}
 .bottom{position:fixed;bottom:0;left:0;right:0;background:var(--paper);border-top:1px solid var(--line);padding:10px max(18px,env(safe-area-inset-left)) calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;z-index:100}.bottom .back{min-width:110px}.bottom .next{flex:1;font-weight:800}.bottom .caption{position:absolute;top:-30px;left:18px;color:var(--muted);font-size:12px}
 .panel{display:none}.panel.active{display:block}.maptools{position:absolute;z-index:1200;top:12px;right:12px;left:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 100px);pointer-events:auto}.maptools button{font-size:12px;padding:9px 11px;box-shadow:0 2px 8px #0002;position:relative;z-index:1201;touch-action:manipulation}
-.wpt{width:25px;height:25px;border-radius:50%;background:var(--teal);border:3px solid white;color:white;display:grid;place-items:center;font-weight:800;font-size:11px;box-shadow:0 1px 6px #0005}.takeoffpin{width:24px;height:24px;border-radius:50%;background:var(--ink);border:4px solid white;box-shadow:0 1px 6px #0006}
+.vertex-handle{width:30px;height:30px;border-radius:50%;background:var(--teal);border:3px solid white;color:white;display:flex;align-items:center;justify-content:center;font-weight:850;font-size:12px;box-shadow:0 2px 7px #0006;touch-action:none}.wpt{width:25px;height:25px;border-radius:50%;background:var(--teal);border:3px solid white;color:white;display:grid;place-items:center;font-weight:800;font-size:11px;box-shadow:0 1px 6px #0005}.takeoffpin{width:24px;height:24px;border-radius:50%;background:var(--ink);border:4px solid white;box-shadow:0 1px 6px #0006}
 .toggle{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}.toggle input{width:22px;min-height:22px}
 .summary{background:var(--sand);padding:14px;border-radius:16px;display:grid;grid-template-columns:1fr 1fr;gap:12px}.summary b{font-size:19px;display:block}
 #status{padding:10px;background:#edf4f1;border-radius:10px;font-size:12px;color:#2c7066;margin:10px 0}
 @media(max-width:800px){main{display:flex;flex-direction:column;height:auto} .mapbox{order:0;height:42vh;min-height:320px}#map{min-height:320px}aside{order:1;overflow:visible;padding:14px 16px 125px;border:0}.bottom{gap:8px}.metrics{margin-top:-2px}.metric{padding:2px 6px}.metric b{font-size:16px}.metric small{font-size:8px}h1{font-size:25px}}
 </style></head><body>
-<header><div><div class="brand">Lito<span>Map</span></div><div class="sub">MISSION PLANNER</div></div><div style="font-size:11px;opacity:.8">v3.4 · 4 LANGKAH</div></header>
+<header><div><div class="brand">Lito<span>Map</span></div><div class="sub">MISSION PLANNER</div></div><div style="font-size:11px;opacity:.8">v3.5 · 4 LANGKAH</div></header>
 <main>
 <aside>
 <div class="metrics"><div class="metric"><small>GSD</small><b id="mGsd">—</b></div><div class="metric"><small>TITIK</small><b id="mPoints">0</b></div><div class="metric"><small>DURASI</small><b id="mTime">—</b></div><div class="metric"><small>BATERAI</small><b id="mBattery">—</b></div></div>
 <div class="stephead"><div class="progress"><i id="p1" class="active"></i><i id="p2"></i><i id="p3"></i><i id="p4"></i></div><span id="stepLabel">LANGKAH 1/4</span></div>
 <section class="panel active" id="s1"><h1>Tentukan area</h1>
 
-<h3>Gambar area</h3><div class="small">Tekan Gambar batas, lalu ketuk peta untuk menambahkan titik sudut. Ketuk Selesai setelah minimal 3 titik.</div>
+<h3>Gambar area</h3><div class="small">Tekan Gambar batas, lalu ketuk peta untuk menambahkan titik sudut. Untuk mengubah bentuk, tekan dan geser nomor titik sudut. Ketuk Selesai setelah minimal 3 titik.</div>
 <div class="buttons"><button id="draw">＋ Gambar batas</button><button class="secondary" id="finish">Selesai</button><button class="secondary" id="undo">Urungkan</button><button class="danger" id="clear">Hapus area</button></div>
 <div class="row"><div><label>Cari lokasi/alamat</label><input id="searchText" placeholder="Nama tempat atau alamat"></div><div style="display:flex;align-items:end"><button class="teal" id="searchBtn" style="width:100%">Cari</button></div></div>
 <div class="summary" style="margin-top:12px"><div>Luas area<b id="area">—</b></div><div>Titik sudut<b id="corners">0</b></div></div>
@@ -80,7 +80,23 @@ function n(id,d){let x=Number($(id).value);return Number.isFinite(x)?x:d}
 function hav(a,b){return map.distance(L.latLng(a),L.latLng(b))}
 function setStep(s){step=Math.max(1,Math.min(4,s));for(let i=1;i<=4;i++){$('s'+i).classList.toggle('active',i===step);$('p'+i).className=i<step?'done':i===step?'active':''}$('stepLabel').textContent='LANGKAH '+step+'/4';$('back').disabled=step===1;$('next').textContent=step===4?'Selesai':'Lanjut';$('bottomCaption').textContent='Misi dibuat dari '+areaPts.length+' titik sudut.';if(step===3&&areaPts.length>=3)buildRoute();if(step===4)refreshReview();setTimeout(()=>map.invalidateSize(),100)}
 $('back').onclick=()=>setStep(step-1);$('next').onclick=()=>{if(step===1&&areaPts.length<3){status('Tentukan area minimal 3 titik terlebih dahulu.');return}if(step===3&&route.length<2)buildRoute();if(step<4)setStep(step+1);else status('Periksa checklist, lalu ekspor misi.');};
-function renderArea(){areaLayer.clearLayers();if(areaPts.length){areaPts.forEach((p,i)=>L.circleMarker(p,{radius:7,color:'white',weight:3,fillColor:'#299f91',fillOpacity:1}).bindTooltip('Sudut '+(i+1)).addTo(areaLayer));if(areaPts.length>=3)L.polygon(areaPts,{color:'#299f91',weight:3,fillOpacity:.08}).addTo(areaLayer)}$('corners').textContent=areaPts.length;$('area').textContent=areaPts.length>=3?(areaSize()/10000).toFixed(2)+' ha':'—';$('bottomCaption').textContent='Misi dibuat dari '+areaPts.length+' titik sudut.';}
+function renderArea(){
+ areaLayer.clearLayers();
+ if(areaPts.length){
+  if(areaPts.length>=3)L.polygon(areaPts,{color:'#299f91',weight:3,fillOpacity:.08,interactive:false}).addTo(areaLayer);
+  areaPts.forEach((p,i)=>{
+   const icon=L.divIcon({className:'',html:'<div class="vertex-handle">'+(i+1)+'</div>',iconSize:[30,30],iconAnchor:[15,15]});
+   const marker=L.marker(p,{icon,draggable:true,autoPan:true,autoPanPadding:[45,45],autoPanSpeed:12,riseOnHover:true,keyboard:false,zIndexOffset:1000}).bindTooltip('Geser titik sudut '+(i+1)).addTo(areaLayer);
+   marker.on('dragstart',()=>status('Menggeser titik sudut '+(i+1)+'…'));
+   marker.on('dragend',e=>{
+    const q=e.target.getLatLng();areaPts[i]=[q.lat,q.lng];renderArea();
+    if(step>=3&&areaPts.length>=3)buildRoute();else clearRoute();
+    status('Titik sudut '+(i+1)+' diperbarui. Batas area dan luas sudah dihitung ulang.');
+   });
+  });
+ }
+ $('corners').textContent=areaPts.length;$('area').textContent=areaPts.length>=3?(areaSize()/10000).toFixed(2)+' ha':'—';$('bottomCaption').textContent='Misi dibuat dari '+areaPts.length+' titik sudut.';
+}
 function areaSize(){let lat0=areaPts.reduce((s,p)=>s+p[0],0)/areaPts.length*Math.PI/180,R=6378137,xy=areaPts.map(p=>[p[1]*Math.PI/180*R*Math.cos(lat0),p[0]*Math.PI/180*R]),sum=0;for(let i=0,j=xy.length-1;i<xy.length;j=i++)sum+=xy[j][0]*xy[i][1]-xy[i][0]*xy[j][1];return Math.abs(sum/2)}
 $('draw').onclick=$('mapDraw').onclick=()=>{drawing=true;status('Ketuk peta untuk menambah sudut batas.')};
 $('finish').onclick=()=>{drawing=false;if(areaPts.length<3)status('Area membutuhkan minimal 3 titik.');else{renderArea();map.fitBounds(L.latLngBounds(areaPts));status('Area tersimpan. Lanjut ke pengaturan pola terbang.')}};
