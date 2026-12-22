@@ -22,7 +22,7 @@ label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}input,se
 #status{padding:10px;background:#edf4f1;border-radius:10px;font-size:12px;color:#2c7066;margin:10px 0}
 @media(max-width:800px){main{display:flex;flex-direction:column;height:auto} .mapbox{order:0;height:42vh;min-height:320px}#map{min-height:320px}aside{order:1;overflow:visible;padding:14px 16px 125px;border:0}.bottom{gap:8px}.metrics{margin-top:-2px}.metric{padding:2px 6px}.metric b{font-size:16px}.metric small{font-size:8px}h1{font-size:25px}}
 </style></head><body>
-<header><div><div class="brand">Lito<span>Map</span></div><div class="sub">MISSION PLANNER</div></div><div style="font-size:11px;opacity:.8">v3.23</div></header>
+<header><div><div class="brand">Lito<span>Map</span></div><div class="sub">MISSION PLANNER</div></div><div style="font-size:11px;opacity:.8">v3.24</div></header>
 <main>
 <aside>
 <div class="metrics"><div class="metric"><small>GSD</small><b id="mGsd">—</b></div><div class="metric"><small>TITIK</small><b id="mPoints">0</b></div><div class="metric"><small>DURASI</small><b id="mTime">—</b></div><div class="metric"><small>BATERAI</small><b id="mBattery">—</b></div></div>
@@ -75,7 +75,7 @@ label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}input,se
 <script>
 const $=id=>document.getElementById(id),map=L.map('map').setView([-6.9175,107.6191],16);
 L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'}).addTo(map);
-let step=1,drawing=false,areaPts=[],route=[],areaLayer=L.layerGroup().addTo(map),routeLayer=L.layerGroup().addTo(map),locLayer=L.layerGroup().addTo(map),type='2d',pathType='full',missionStats={};
+let step=1,drawing=false,areaPts=[],route=[],routeHeights=[],routePitches=[],areaLayer=L.layerGroup().addTo(map),routeLayer=L.layerGroup().addTo(map),locLayer=L.layerGroup().addTo(map),type='2d',pathType='full',missionStats={};
 function status(t){$('status').textContent=t}
 function n(id,d){let x=Number($(id).value);return Number.isFinite(x)?x:d}
 function hav(a,b){return map.distance(L.latLng(a),L.latLng(b))}
@@ -86,14 +86,15 @@ if(!Array.isArray(route)||route.length<2)throw Error('Rute belum terbentuk. Kemb
 
 let wp='http://www.uav.com/wpmz/1.0.2',alt=n('alt',80),speed=n('speed',8),drone=djiTemplateMeta?Number(djiTemplateMeta.droneEnumValue):68,subDrone=djiTemplateMeta?Number(djiTemplateMeta.droneSubEnumValue||0):0,stamp=Math.floor(Date.now()/1000);
 let tag=(name,value)=>`<wpml:${name}>${value}</wpml:${name}>`;
-let pitch=-90;
+let pitch=n('gimbal',-90);
 let missionTemplate=`<wpml:missionConfig>${tag('flyToWaylineMode','safely')}${tag('finishAction',$('finishAction').value==='land'?'autoLand':$('finishAction').value)}${tag('exitOnRCLost','executeLostAction')}${tag('executeRCLostAction',$('lost').value==='hover'?'hover':'goBack')}${tag('takeOffSecurityHeight',20)}${tag('globalTransitionalSpeed',speed)}${tag('globalRTHHeight',100)}<wpml:droneInfo>${tag('droneEnumValue',drone)}${tag('droneSubEnumValue',subDrone)}</wpml:droneInfo>${djiTemplateMeta?djiTemplateMeta.payloadXml:''}</wpml:missionConfig>`;
 let missionWayline=`<wpml:missionConfig>${tag('flyToWaylineMode','safely')}${tag('finishAction',$('finishAction').value==='land'?'autoLand':$('finishAction').value)}${tag('exitOnRCLost','executeLostAction')}${tag('executeRCLostAction',$('lost').value==='hover'?'hover':'goBack')}${tag('globalTransitionalSpeed',speed)}<wpml:droneInfo>${tag('droneEnumValue',drone)}${tag('droneSubEnumValue',subDrone)}</wpml:droneInfo></wpml:missionConfig>`;
 let marks=route.map((p,i)=>{
 let reachActions=`<wpml:action>${tag('actionId',3*i)}${tag('actionActuatorFunc','takePhoto')}<wpml:actionActuatorFuncParam>${tag('payloadPositionIndex',0)}${tag('useGlobalPayloadLensIndex',0)}</wpml:actionActuatorFuncParam></wpml:action><wpml:action>${tag('actionId',3*i+1)}${tag('actionActuatorFunc','hover')}<wpml:actionActuatorFuncParam>${tag('hoverTime',1)}</wpml:actionActuatorFuncParam></wpml:action>`;
-if(i===0)reachActions+=`<wpml:action>${tag('actionId',2)}${tag('actionActuatorFunc','gimbalRotate')}<wpml:actionActuatorFuncParam>${tag('gimbalHeadingYawBase','aircraft')}${tag('gimbalRotateMode','absoluteAngle')}${tag('gimbalPitchRotateEnable',1)}${tag('gimbalPitchRotateAngle',pitch)}${tag('gimbalRollRotateEnable',0)}${tag('gimbalRollRotateAngle',0)}${tag('gimbalYawRotateEnable',0)}${tag('gimbalYawRotateAngle',0)}${tag('gimbalRotateTimeEnable',0)}${tag('gimbalRotateTime',0)}${tag('payloadPositionIndex',0)}</wpml:actionActuatorFuncParam></wpml:action>`;
-let between=i<route.length-1?`<wpml:actionGroup>${tag('actionGroupId',1)}${tag('actionGroupStartIndex',i)}${tag('actionGroupEndIndex',i+1)}${tag('actionGroupMode','parallel')}<wpml:actionTrigger>${tag('actionTriggerType','betweenAdjacentPoints')}</wpml:actionTrigger><wpml:action>${tag('actionId',3*i+5)}${tag('actionActuatorFunc','gimbalEvenlyRotate')}<wpml:actionActuatorFuncParam>${tag('gimbalPitchRotateAngle',pitch)}${tag('gimbalRollRotateAngle',0)}${tag('payloadPositionIndex',0)}</wpml:actionActuatorFuncParam></wpml:action></wpml:actionGroup>`:'';
-return `<Placemark><Point><coordinates>${p[1]},${p[0]}</coordinates></Point>${tag('index',i)}${tag('executeHeight',alt)}${tag('waypointSpeed',speed)}<wpml:waypointHeadingParam>${tag('waypointHeadingMode','followWayline')}${tag('waypointHeadingAngle',0)}${tag('waypointPoiPoint','0.000000,0.000000,0.000000')}${tag('waypointHeadingAngleEnable',1)}${tag('waypointHeadingPathMode','followBadArc')}${tag('waypointHeadingPoiIndex',0)}</wpml:waypointHeadingParam><wpml:waypointTurnParam>${tag('waypointTurnMode',i===route.length-1?'toPointAndStopWithDiscontinuityCurvature':'toPointAndPassWithContinuityCurvature')}${tag('waypointTurnDampingDist',0)}</wpml:waypointTurnParam>${tag('useStraightLine',0)}<wpml:actionGroup>${tag('actionGroupId',0)}${tag('actionGroupStartIndex',i)}${tag('actionGroupEndIndex',i)}${tag('actionGroupMode','parallel')}<wpml:actionTrigger>${tag('actionTriggerType','reachPoint')}</wpml:actionTrigger>${reachActions}</wpml:actionGroup>${between}<wpml:waypointGimbalHeadingParam>${tag('waypointGimbalPitchAngle',0)}${tag('waypointGimbalYawAngle',0)}</wpml:waypointGimbalHeadingParam></Placemark>`;
+if(i===0)reachActions+=`<wpml:action>${tag('actionId',2)}${tag('actionActuatorFunc','gimbalRotate')}<wpml:actionActuatorFuncParam>${tag('gimbalHeadingYawBase','aircraft')}${tag('gimbalRotateMode','absoluteAngle')}${tag('gimbalPitchRotateEnable',1)}${tag('gimbalPitchRotateAngle',pointPitch)}${tag('gimbalRollRotateEnable',0)}${tag('gimbalRollRotateAngle',0)}${tag('gimbalYawRotateEnable',0)}${tag('gimbalYawRotateAngle',0)}${tag('gimbalRotateTimeEnable',0)}${tag('gimbalRotateTime',0)}${tag('payloadPositionIndex',0)}</wpml:actionActuatorFuncParam></wpml:action>`;
+let between=i<route.length-1?`<wpml:actionGroup>${tag('actionGroupId',1)}${tag('actionGroupStartIndex',i)}${tag('actionGroupEndIndex',i+1)}${tag('actionGroupMode','parallel')}<wpml:actionTrigger>${tag('actionTriggerType','betweenAdjacentPoints')}</wpml:actionTrigger><wpml:action>${tag('actionId',3*i+5)}${tag('actionActuatorFunc','gimbalEvenlyRotate')}<wpml:actionActuatorFuncParam>${tag('gimbalPitchRotateAngle',pointPitch)}${tag('gimbalRollRotateAngle',0)}${tag('payloadPositionIndex',0)}</wpml:actionActuatorFuncParam></wpml:action></wpml:actionGroup>`:'';
+const pointAlt=routeHeights[i]||alt,pointPitch=routePitches[i]??pitch;
+return `<Placemark><Point><coordinates>${p[1]},${p[0]}</coordinates></Point>${tag('index',i)}${tag('executeHeight',pointAlt)}${tag('waypointSpeed',speed)}<wpml:waypointHeadingParam>${tag('waypointHeadingMode','followWayline')}${tag('waypointHeadingAngle',0)}${tag('waypointPoiPoint','0.000000,0.000000,0.000000')}${tag('waypointHeadingAngleEnable',1)}${tag('waypointHeadingPathMode','followBadArc')}${tag('waypointHeadingPoiIndex',0)}</wpml:waypointHeadingParam><wpml:waypointTurnParam>${tag('waypointTurnMode',i===route.length-1?'toPointAndStopWithDiscontinuityCurvature':'toPointAndPassWithContinuityCurvature')}${tag('waypointTurnDampingDist',0)}</wpml:waypointTurnParam>${tag('useStraightLine',0)}<wpml:actionGroup>${tag('actionGroupId',0)}${tag('actionGroupStartIndex',i)}${tag('actionGroupEndIndex',i)}${tag('actionGroupMode','parallel')}<wpml:actionTrigger>${tag('actionTriggerType','reachPoint')}</wpml:actionTrigger>${reachActions}</wpml:actionGroup>${between}<wpml:waypointGimbalHeadingParam>${tag('waypointGimbalPitchAngle',pointPitch)}${tag('waypointGimbalYawAngle',0)}</wpml:waypointGimbalHeadingParam></Placemark>`;
 }).join('');
 let dist=missionStats.length||0,dur=missionStats.secs||0;
 let tmpl=`<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2" xmlns:wpml="${wp}"><Document>${tag('author','LitoMap')}${tag('createTime',stamp)}${tag('updateTime',stamp)}${missionTemplate}</Document></kml>`;
@@ -166,8 +167,8 @@ $('draw').onclick=$('mapDraw').onclick=()=>{drawing=true;status('Ketuk peta untu
 $('finish').onclick=()=>{drawing=false;if(areaPts.length<3)status('Area membutuhkan minimal 3 titik.');else{renderArea();map.fitBounds(L.latLngBounds(areaPts));status('Area tersimpan. Lanjut ke pengaturan pola terbang.')}};
 $('undo').onclick=()=>{areaPts.pop();renderArea();clearRoute()};$('clear').onclick=()=>{areaPts=[];renderArea();clearRoute();status('Area dihapus.')};
 map.on('click',e=>{let p=[e.latlng.lat,e.latlng.lng];if(drawing){areaPts.push(p);renderArea();if(step===3&&areaPts.length>=3)buildRoute()}});
-function clearRoute(){route=[];routeLayer.clearLayers();$('mPoints').textContent='0';$('mTime').textContent='—';$('mBattery').textContent='—'}
-$('missionType').onclick=e=>{let b=e.target.closest('button[data-v]');if(!b)return;type=b.dataset.v;document.querySelectorAll('#missionType button').forEach(x=>x.classList.toggle('selected',x===b))};
+function clearRoute(){route=[];routeHeights=[];routePitches=[];routeLayer.clearLayers();$('mPoints').textContent='0';$('mTime').textContent='—';$('mBattery').textContent='—'}
+$('missionType').onclick=e=>{let b=e.target.closest('button[data-v]');if(!b)return;type=b.dataset.v;document.querySelectorAll('#missionType button').forEach(x=>x.classList.toggle('selected',x===b));status(type==='2d'?'Mode Peta 2D dipilih.':type==='3da'?'Mode 3D Area: dua lintasan silang dengan sudut kamera miring akan dibuat.':'Mode 3D Objek: rute orbit tiga tingkat dibuat dari pusat dan ukuran polygon; cek radius dan tinggi sebelum terbang.');if(step===3&&areaPts.length>=3)buildRoute()};
 $('pathType').onclick=e=>{let b=e.target.closest('button[data-v]');if(!b)return;pathType=b.dataset.v;document.querySelectorAll('#pathType button').forEach(x=>x.classList.toggle('selected',x===b));if(step===3&&areaPts.length>=3)buildRoute()};
 document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-preset]').forEach(x=>x.classList.toggle('selected',x===b));let v=b.dataset.preset,vals=v==='fast'?[100,75,65]:v==='detail'?[50,85,75]:[80,80,70];$('alt').value=vals[0];$('front').value=vals[1];$('side').value=vals[2];$('spacing').value=v==='fast'?30:v==='detail'?12:20;calcGsd();if(step===3&&areaPts.length>=3)buildRoute()});
 let djiTemplateMeta={droneEnumValue:'68',droneSubEnumValue:'0',payloadXml:'',fileName:'Referensi DroneNation yang diberikan pengguna',source:'user-drone-nation-reference'};
@@ -211,104 +212,93 @@ function xy(p,o){let R=6378137;return [(p[1]-o[1])*Math.PI/180*R*Math.cos(o[0]*M
 function ll(p,o){let R=6378137;return [o[0]+p[1]/R*180/Math.PI,o[1]+p[0]/(R*Math.cos(o[0]*Math.PI/180))*180/Math.PI]}
 function applyRotation(value,refresh=true){
  const a=((Math.round(Number(value)||0)%360)+360)%360;
- const slider=$('rotateAngle'),heading=$('heading'),label=$('rotateValue'),hint=$('rotationHint');
- if(slider && Number(slider.value)!==a)slider.value=String(a);
- if(heading)heading.value=String(a);
- if(label)label.textContent=a+'°';
- if(hint)hint.textContent='Sudut aktif: '+a+'°';
- if(refresh){
-  if(step===3&&areaPts.length>=3){
-   buildRoute();
-   status('Rotasi '+a+'° diterapkan. Rute diperbarui: '+route.length+' waypoint.');
-  } else {
-   status('Rotasi disetel ke '+a+'°. Rute akan dihitung saat area tersedia di Langkah 3.');
-  }
- }
+ $('rotateAngle').value=String(a);$('heading').value=String(a);
+ $('rotateValue').textContent=a+'°';$('rotationHint').textContent='Sudut aktif: '+a+'°';
+ if(refresh&&step===3&&areaPts.length>=3){buildRoute();status('Rotasi '+a+'° diterapkan; '+route.length+' waypoint dihitung ulang.');}
+ else if(refresh)status('Rotasi disetel ke '+a+'°. Rute akan dihitung saat area siap.');
 }
-window.litoMapRotation=function(value){applyRotation(value,true)};
-window.litoMapDoubleGrid=function(checked){
- const box=$('doubleGrid');
- if(box)box.checked=!!checked;
- if(step===3&&areaPts.length>=3){
-  buildRoute();
-  status(checked?'Double Grid aktif: rute silang dihitung ulang ('+route.length+' waypoint).':'Double Grid nonaktif: rute tunggal dihitung ulang ('+route.length+' waypoint).');
- } else {
-  status(checked?'Double Grid aktif. Rute silang dibuat setelah area siap.':'Double Grid nonaktif.');
- }
-};
+window.litoMapRotation=value=>applyRotation(value,true);
+window.litoMapDoubleGrid=checked=>{ $('doubleGrid').checked=!!checked;if(step===3&&areaPts.length>=3)buildRoute();status(checked?'Double Grid aktif.':'Double Grid nonaktif.');};
+$('rotateAngle').addEventListener('input',e=>applyRotation(e.target.value,true));
+$('rotateAngle').addEventListener('change',e=>applyRotation(e.target.value,true));
+$('rotateAngle').addEventListener('touchend',e=>{const v=e.target.value;setTimeout(()=>applyRotation(v,true),0);},{passive:true});
 $('heading').addEventListener('input',e=>applyRotation(e.target.value,true));
 $('heading').addEventListener('change',e=>applyRotation(e.target.value,true));
 $('rotateMinus').onclick=()=>applyRotation(n('heading',0)-15,true);
 $('rotatePlus').onclick=()=>applyRotation(n('heading',0)+15,true);
 $('rotateReset').onclick=()=>applyRotation(0,true);
 function buildRoute(){
- if(areaPts.length<3){status('Gambar area minimal 3 titik.');return}
- clearRoute();
- const origin=areaPts[0],theta=n('heading',0)*Math.PI/180;
- const spacing=Math.max(2,n('spacing',20));
- const prof=selectedProfile();
+ if(areaPts.length<3){status('Gambar atau impor area minimal 3 titik.');return}
+ clearRoute();routeHeights=[];routePitches=[];
+ const angle=Number($('rotateAngle').value);
+ const theta=((Number.isFinite(angle)?angle:0)%360)*Math.PI/180;
+ $('heading').value=String(Math.round(theta*180/Math.PI));
+ $('rotateValue').textContent=Math.round(theta*180/Math.PI)+'°';
+ $('rotationHint').textContent='Sudut aktif: '+Math.round(theta*180/Math.PI)+'°';
+ const origin=areaPts[0],spacing=Math.max(2,n('spacing',20)),prof=selectedProfile();
  const sensorH=prof.sensor*.75,focal=Math.max(.1,prof.focal);
  const footprint=n('alt',80)*sensorH/focal;
  const overlap=Math.min(95,Math.max(0,n('front',80)))/100;
  const photoStep=Math.max(2,Math.min(n('speed',8)*Math.max(.5,n('interval',2)),footprint*(1-overlap)));
- const sweepAngles=$('doubleGrid').checked?[theta,theta+Math.PI/2]:[theta];
+ const sweepAngles=(type==='3da'||$('doubleGrid').checked)?[theta,theta+Math.PI/2]:[theta];
  let allRoute=[];
+ function toGeo(p,u,v){const q=[p[0]*u[0]+p[1]*v[0],p[0]*u[1]+p[1]*v[1]];return ll(q,origin);}
  function makeSweep(angle,passIndex){
   const u=[Math.cos(angle),Math.sin(angle)],v=[-Math.sin(angle),Math.cos(angle)];
-  const projected=areaPts.map(p=>{
-   const q=xy(p,origin);
-   return [q[0]*u[0]+q[1]*u[1],q[0]*v[0]+q[1]*v[1]];
-  });
-  const minV=Math.min(...projected.map(p=>p[1]));
-  const maxV=Math.max(...projected.map(p=>p[1]));
+  const projected=areaPts.map(p=>{const q=xy(p,origin);return [q[0]*u[0]+q[1]*u[1],q[0]*v[0]+q[1]*v[1]];});
+  const minV=Math.min(...projected.map(p=>p[1])),maxV=Math.max(...projected.map(p=>p[1]));
   const scan=[];
   for(let y=minV+spacing/2;y<=maxV;y+=spacing){
    const xs=[];
    for(let i=0,j=projected.length-1;i<projected.length;j=i++){
     const a=projected[j],b=projected[i];
-    if((a[1]<=y&&b[1]>y)||(b[1]<=y&&a[1]>y))
-     xs.push(a[0]+(y-a[1])*(b[0]-a[0])/(b[1]-a[1]));
+    if((a[1]<=y&&b[1]>y)||(b[1]<=y&&a[1]>y))xs.push(a[0]+(y-a[1])*(b[0]-a[0])/(b[1]-a[1]));
    }
    xs.sort((a,b)=>a-b);
-   for(let i=0;i+1<xs.length;i+=2){
-    if(xs[i+1]-xs[i]>.5)scan.push([xs[i],y,xs[i+1],y]);
-   }
+   for(let i=0;i+1<xs.length;i+=2)if(xs[i+1]-xs[i]>.5)scan.push([xs[i],y,xs[i+1],y]);
   }
   scan.forEach((seg,index)=>{
-   let a=[seg[0],seg[1]],b=[seg[2],seg[3]];
-   if((index+passIndex)%2)[a,b]=[b,a];
-   const toGeo=p=>{
-    const q=[p[0]*u[0]+p[1]*v[0],p[0]*u[1]+p[1]*v[1]];
-    return ll(q,origin);
-   };
-   const A=toGeo(a),B=toGeo(b);
+   let a=[seg[0],seg[1]],b=[seg[2],seg[3]];if((index+passIndex)%2)[a,b]=[b,a];
+   const A=toGeo(a,u,v),B=toGeo(b,u,v);
    if(!allRoute.length||hav(allRoute[allRoute.length-1],A)>.5)allRoute.push(A);
-   const leg=hav(A,B);
-   const count=pathType==='turn'?1:Math.max(1,Math.ceil(leg/photoStep));
-   for(let k=1;k<=count;k++){
-    const t=k/count;
-    allRoute.push([A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t]);
-   }
+   const leg=hav(A,B),count=pathType==='turn'?1:Math.max(1,Math.ceil(leg/photoStep));
+   for(let k=1;k<=count;k++){const t=k/count;allRoute.push([A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t]);}
   });
  }
- sweepAngles.forEach((angle,i)=>makeSweep(angle,i));
- route=allRoute.filter((p,i)=>i===0||hav(p,allRoute[i-1])>.5);
- if(pathType==='turn'){
-  const turns=[];
-  route.forEach((p,i)=>{if(i===0||i===route.length-1||i%2===0)turns.push(p)});
-  route=turns;
+ if(type==='3do'){
+  // Multi-level orbit around the polygon centroid. Radius is derived from the smaller area dimension.
+  const center=[areaPts.reduce((v,p)=>v+p[0],0)/areaPts.length,areaPts.reduce((v,p)=>v+p[1],0)/areaPts.length];
+  const local=areaPts.map(p=>xy(p,center));
+  const width=Math.max(...local.map(p=>p[0]))-Math.min(...local.map(p=>p[0]));
+  const height=Math.max(...local.map(p=>p[1]))-Math.min(...local.map(p=>p[1]));
+  const radius=Math.max(8,Math.min(width,height)*.38);
+  const baseAlt=n('alt',80),layers=[baseAlt-10,baseAlt,baseAlt+10],steps=16;
+  layers.forEach((h,layer)=>{
+   for(let i=0;i<steps;i++){
+    const k=(layer%2===0)?i:steps-1-i,ang=2*Math.PI*k/steps+theta;
+    const p=[center[0]+(radius/111320)*Math.sin(ang),center[1]+(radius/(111320*Math.cos(center[0]*Math.PI/180)))*Math.cos(ang)];
+    allRoute.push(p);routeHeights.push(Math.max(10,h));
+    routePitches.push(Math.max(-75,Math.min(-25,n('gimbal',-45))));
+   }
+  });
+ }else{
+  sweepAngles.forEach((a,i)=>makeSweep(a,i));
+  allRoute=allRoute.filter((p,i)=>i===0||hav(p,allRoute[i-1])>.5);
+  if(pathType==='turn'){const turns=[];allRoute.forEach((p,i)=>{if(i===0||i===allRoute.length-1||i%2===0)turns.push(p)});allRoute=turns;}
+  const pitch=type==='3da'?Math.max(-80,Math.min(-25,n('gimbal',-60))):n('gimbal',-90);
+  routeHeights=allRoute.map(()=>n('alt',80));routePitches=allRoute.map(()=>pitch);
  }
- if(route.length<2){status('Grid tidak menghasilkan jalur. Perbesar area atau kurangi jarak antarjalur.');return}
+ route=allRoute;
+ if(route.length<2){status('Rute tidak terbentuk. Perbesar area atau kurangi jarak antarjalur.');return}
  drawRoute();
  const length=route.slice(1).reduce((sum,p,i)=>sum+hav(route[i],p),0);
  const secs=length/Math.max(1,n('speed',8))+route.length*1.5;
- const photos=pathType==='full'?route.length:0;
- missionStats={length,secs,photos};
- $('mPoints').textContent=route.length;
- $('mTime').textContent=Math.ceil(secs/60)+' mnt';
+ missionStats={length,secs,photos:pathType==='full'?route.length:0};
+ $('mPoints').textContent=route.length;$('mTime').textContent=Math.ceil(secs/60)+' mnt';
  $('mBattery').textContent=Math.max(1,Math.ceil(secs/(selectedProfile().flight*60*.70)))+'×';
  map.fitBounds(L.latLngBounds(route).pad(.2));
- status('Rute diperbarui: '+route.length+' waypoint · rotasi '+n('heading',0)+'° · '+($('doubleGrid').checked?'Double Grid aktif (2 arah silang).':'Single Grid (1 arah).'));
+ const mode=type==='3do'?'3D Objek · orbit 3 tingkat':type==='3da'?'3D Area · grid silang':'Peta 2D';
+ status(mode+' dibuat: '+route.length+' waypoint · rotasi '+Math.round(theta*180/Math.PI)+'°.');
 }
 function drawRoute(){routeLayer.clearLayers();L.polyline(route,{color:'#299f91',weight:4}).addTo(routeLayer);route.forEach((p,i)=>{let marker=L.marker(p,{icon:L.divIcon({className:'',html:'<div class="wpt" style="min-width:25px;height:25px;border:2px solid white;border-radius:50%;background:#ed7054;color:white;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 5px #3338">'+(i+1)+'</div>',iconSize:[25,25],iconAnchor:[12,12]}),draggable:true}).bindTooltip('Waypoint '+(i+1)).addTo(routeLayer);marker.on('dragend',e=>{let q=e.target.getLatLng();route[i]=[q.lat,q.lng];drawRoute();calcStats()})})}
 function calcStats(){missionStats.length=route.slice(1).reduce((s,p,i)=>s+hav(route[i],p),0);missionStats.secs=missionStats.length/Math.max(1,n('speed',8))+route.length*1.5;missionStats.photos=route.length}
@@ -414,8 +404,79 @@ $('loadDjiTemplate').onclick=()=>$('djiTemplateFile').click();
 $('djiTemplateFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(!f.name.toLowerCase().endsWith('.kmz'))throw Error('Pilih file KMZ yang disimpan dari DJI Fly.');const z=await JSZip.loadAsync(f);const files=Object.keys(z.files);const tf=files.find(x=>/wpmz\/template\.kml$/i.test(x));const wf=files.find(x=>/wpmz\/waylines\.wpml$/i.test(x));if(!tf||!wf)throw Error('File bukan paket WPML DJI Fly (folder wpmz/template.kml dan waylines.wpml tidak ditemukan).');const tx=await z.file(tf).async('text'),wx=await z.file(wf).async('text');const parser=new DOMParser();const docs=[parser.parseFromString(tx,'application/xml'),parser.parseFromString(wx,'application/xml')];if(docs.some(d=>d.querySelector('parsererror')))throw Error('XML template/waylines tidak dapat dibaca.');const vals=docs.flatMap(d=>[...d.getElementsByTagName('*')]);const get=(name)=>{const el=vals.find(x=>x.localName===name);return el?el.textContent.trim():null};const de=get('droneEnumValue'),ds=get('droneSubEnumValue');if(!de||!/^\d+$/.test(de))throw Error('Kode drone tidak ditemukan di template. Buat dan simpan ulang misi contoh di DJI Fly.');const payloadNode=vals.find(x=>x.localName==='payloadInfo');const payloadXml=payloadNode?new XMLSerializer().serializeToString(payloadNode):'';djiTemplateMeta={droneEnumValue:de,droneSubEnumValue:ds||'0',payloadXml,templateText:tx,waylinesText:wx,fileName:f.name};$('templateStatus').textContent='Template terbaca: '+f.name+' · droneEnumValue '+de+' · subEnum '+(ds||'0')+'.';status('Template DJI Fly berhasil dibaca. Identitas drone tidak lagi menggunakan kode tebakan.');}catch(err){djiTemplateMeta=null;$('templateStatus').textContent='Gagal membaca template: '+err.message;status('Template tidak valid: '+err.message)}e.target.value=''};
 $('exportJson').onclick=()=>download('litomap-ringkasan.json',JSON.stringify({area:areaPts,route,settings:{alt:n('alt',80),speed:n('speed',8),front:n('front',80),side:n('side',70),spacing:n('spacing',20),type,pathType},stats:missionStats},null,2),'application/json');
 
-$('import').onclick=()=>$('file').click();$('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let t;if(f.name.toLowerCase().endsWith('.kmz')){let z=await JSZip.loadAsync(f),key=Object.keys(z.files).find(x=>x.toLowerCase().endsWith('.kml'));t=await z.file(key).async('text')}else t=await f.text();let d=new DOMParser().parseFromString(t,'text/xml'),els=[...d.getElementsByTagName('coordinates')],arr=els.map(x=>x.textContent.trim().split(/\s+/).map(q=>q.split(',').map(Number)).filter(q=>q.length>=2&&isFinite(q[0])&&isFinite(q[1])).map(q=>[q[1],q[0]]));areaPts=arr.sort((a,b)=>b.length-a.length)[0];if(areaPts.length>1&&hav(areaPts[0],areaPts.at(-1))<1)areaPts.pop();renderArea();map.fitBounds(L.latLngBounds(areaPts));status('Area berhasil diimpor. Lanjutkan ke pengaturan pola terbang.')}catch(err){status('Impor gagal: '+err.message)}e.target.value=''};
-$('searchBtn').onclick=async()=>{let q=$('searchText').value.trim();if(!q)return;try{let r=await fetch('https://nominatim.openstreetmap.org/search?format=json&q='+encodeURIComponent(q));let a=await r.json();if(!a.length)throw Error('Lokasi tidak ditemukan');map.setView([+a[0].lat,+a[0].lon],17);status('Lokasi ditemukan: '+a[0].display_name)}catch(e){status('Pencarian gagal. Coba nama lokasi lebih spesifik.')}};
+$('import').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+ const f=e.target.files&&e.target.files[0]; if(!f)return;
+ try{
+  let xmlText;
+  if(/\.kmz$/i.test(f.name)){
+   if(typeof JSZip==='undefined')throw Error('Pustaka pembaca KMZ belum termuat. Periksa koneksi internet lalu muat ulang.');
+   const z=await JSZip.loadAsync(f);
+   const names=Object.keys(z.files).filter(x=>/\.kml$/i.test(x)&&!z.files[x].dir);
+   if(!names.length)throw Error('Tidak ditemukan dokumen KML di dalam KMZ.');
+   const key=names.find(x=>/(^|\/)doc\.kml$/i.test(x))||names[0];
+   xmlText=await z.file(key).async('text');
+  }else xmlText=await f.text();
+  const doc=new DOMParser().parseFromString(xmlText,'application/xml');
+  if(doc.querySelector('parsererror'))throw Error('Isi KML tidak valid atau rusak.');
+  const rings=[];
+  const polygons=[...doc.getElementsByTagNameNS('*','Polygon')];
+  for(const poly of polygons){
+   const outer=poly.getElementsByTagNameNS('*','outerBoundaryIs')[0]||poly;
+   const coord=outer.getElementsByTagNameNS('*','coordinates')[0];
+   if(coord){const pts=parseKmlCoords(coord.textContent);if(pts.length>=3)rings.push(pts);}
+  }
+  if(!rings.length){
+   const coords=[...doc.getElementsByTagNameNS('*','coordinates')];
+   for(const el of coords){const pts=parseKmlCoords(el.textContent);if(pts.length>=3)rings.push(pts);}
+  }
+  if(!rings.length)throw Error('Tidak ada koordinat polygon yang dapat dibaca. Pastikan file berisi batas area KML.');
+  areaPts=rings.sort((a,b)=>Math.abs(ringArea(b))-Math.abs(ringArea(a)))[0];
+  if(areaPts.length>1&&hav(areaPts[0],areaPts[areaPts.length-1])<1)areaPts.pop();
+  if(areaPts.length<3)throw Error('Polygon harus memiliki minimal 3 titik.');
+  drawing=false;renderArea();map.fitBounds(L.latLngBounds(areaPts).pad(.12));clearRoute();
+  status('Impor berhasil: '+f.name+' · '+areaPts.length+' titik batas. Periksa bentuk area sebelum membuat rute.');
+ }catch(err){status('Impor KMZ/KML gagal: '+(err&&err.message?err.message:String(err)));}
+ e.target.value='';
+};
+function parseKmlCoords(raw){
+ return String(raw||'').trim().split(/\s+/).map(tok=>{
+  const v=tok.split(',').map(Number);
+  return v.length>=2&&Number.isFinite(v[0])&&Number.isFinite(v[1])&&Math.abs(v[1])<=90&&Math.abs(v[0])<=180?[v[1],v[0]]:null;
+ }).filter(Boolean);
+}
+function ringArea(ring){
+ if(!ring||ring.length<3)return 0;
+ let a=0;for(let i=0,j=ring.length-1;i<ring.length;j=i++)a+=ring[j][1]*ring[i][0]-ring[i][1]*ring[j][0];
+ return a/2;
+}
+$('searchBtn').onclick=async()=>{
+ const q=$('searchText').value.trim();if(!q){status('Masukkan nama tempat atau alamat terlebih dahulu.');return;}
+ const btn=$('searchBtn');btn.disabled=true;btn.textContent='Mencari…';
+ try{
+  let found=null,errors=[];
+  try{
+   const u='https://photon.komoot.io/api/?limit=5&q='+encodeURIComponent(q);
+   const r=await fetch(u,{headers:{'Accept':'application/json'}});
+   if(!r.ok)throw Error('Layanan pencarian utama HTTP '+r.status);
+   const j=await r.json();const f=j.features&&j.features[0];
+   if(f&&f.geometry&&f.geometry.coordinates)found={lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0],label:[f.properties.name,f.properties.street,f.properties.city,f.properties.state,f.properties.country].filter(Boolean).join(', ')};
+  }catch(err){errors.push(err.message);}
+  if(!found){
+   try{
+    const u='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&q='+encodeURIComponent(q);
+    const r=await fetch(u,{headers:{'Accept':'application/json'}});
+    if(!r.ok)throw Error('Layanan cadangan HTTP '+r.status);
+    const j=await r.json();if(j.length)found={lat:+j[0].lat,lon:+j[0].lon,label:j[0].display_name};
+   }catch(err){errors.push(err.message);}
+  }
+  if(!found)throw Error('Lokasi tidak ditemukan atau layanan geocoding diblokir jaringan. '+errors.join('; '));
+  const ll=[found.lat,found.lon];map.setView(ll,17);locLayer.clearLayers();
+  L.marker(ll).bindPopup(found.label||q).addTo(locLayer).openPopup();
+  status('Lokasi ditemukan: '+(found.label||q)+'. Ketuk Gambar batas untuk mulai membuat area di sekitar lokasi.');
+ }catch(err){status('Pencarian gagal: '+err.message);}
+ finally{btn.disabled=false;btn.textContent='Cari';}
+};
 calcGsd();setStep(1);
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
 applyRotation(n('heading',0),false);
