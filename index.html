@@ -22,7 +22,7 @@ label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}input,se
 #status{padding:10px;background:#edf4f1;border-radius:10px;font-size:12px;color:#2c7066;margin:10px 0}
 @media(max-width:800px){main{display:flex;flex-direction:column;height:auto} .mapbox{order:0;height:42vh;min-height:320px}#map{min-height:320px}aside{order:1;overflow:visible;padding:14px 16px 125px;border:0}.bottom{gap:8px}.metrics{margin-top:-2px}.metric{padding:2px 6px}.metric b{font-size:16px}.metric small{font-size:8px}h1{font-size:25px}}
 </style></head><body>
-<header><div><div class="brand">Lito<span>Map</span></div><div class="sub">MISSION PLANNER</div></div><div style="font-size:11px;opacity:.8">v3.24</div></header>
+<header><div><div class="brand">Lito<span>Map</span></div><div class="sub">MISSION PLANNER</div></div><div style="font-size:11px;opacity:.8">v3.25</div></header>
 <main>
 <aside>
 <div class="metrics"><div class="metric"><small>GSD</small><b id="mGsd">—</b></div><div class="metric"><small>TITIK</small><b id="mPoints">0</b></div><div class="metric"><small>DURASI</small><b id="mTime">—</b></div><div class="metric"><small>BATERAI</small><b id="mBattery">—</b></div></div>
@@ -57,7 +57,7 @@ label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}input,se
 <section class="panel" id="s3"><h1>Pola terbang</h1>
 <h3>Jenis jalur</h3><div class="choice" id="pathType"><button class="selected" data-v="full">Full<br><span class="small">Titik foto</span></button><button data-v="turn">Turn Only<br><span class="small">Titik belok</span></button></div>
 <div class="card"><div class="toggle"><div><b>Double Grid</b><div class="small">Jalur silang untuk model 3D</div></div><input id="doubleGrid" type="checkbox" onchange="window.litoMapDoubleGrid(this.checked)"></div><div class="toggle"><div><b>Terrain Following</b><div class="small">Ketinggian mengikuti kontur tanah (perlu data elevasi)</div></div><input id="terrain" type="checkbox"></div></div>
-<div class="rotatebox"><div class="rotatehead"><span>↻ Rotasi jalur terbang</span><b id="rotateValue">0°</b></div><input id="rotateAngle" type="range" min="0" max="359" step="1" value="0" aria-label="Rotasi jalur terbang" oninput="window.litoMapRotation(this.value)" onchange="window.litoMapRotation(this.value)"><div class="rotatefoot"><span>0°</span><span>Geser untuk memutar grid</span><span>359°</span></div><div class="small" id="rotationHint" aria-live="polite">Sudut aktif: 0°</div><div class="buttons"><button type="button" class="secondary" id="rotateMinus">−15°</button><button type="button" class="secondary" id="rotatePlus">+15°</button><button type="button" class="secondary" id="rotateReset">Reset</button></div></div><div class="card"><h3 style="margin-top:0">Pengaturan lanjutan</h3><div class="row"><div><label>Arah terbang (°)</label><input id="heading" type="number" value="0" min="0" max="359"></div><div><label>Gimbal pitch (°)</label><input id="gimbal" type="number" value="-90"></div></div><div class="row"><div><label>Sinyal hilang</label><select id="lost"><option value="goBack">RTH</option><option value="hover">Hover</option></select></div><div><label>Setelah selesai</label><select id="finishAction"><option value="goHome">RTH</option><option value="noAction">Hover</option><option value="land">Mendarat</option></select></div></div></div>
+<div class="rotatebox"><div class="rotatehead"><span>↻ Rotasi jalur terbang</span><b id="rotateValue">0°</b></div><input id="rotateAngle" type="range" min="0" max="359" step="1" value="0" aria-label="Rotasi jalur terbang" oninput="window.litoMapRotation(this.value)"><div class="rotatefoot"><span>0°</span><span>Geser untuk memutar grid</span><span>359°</span></div><div class="small" id="rotationHint" aria-live="polite">Sudut aktif: 0°</div><div class="buttons"><button type="button" class="secondary" id="rotateMinus">−15°</button><button type="button" class="secondary" id="rotatePlus">+15°</button><button type="button" class="secondary" id="rotateReset">Reset</button></div></div><div class="card"><h3 style="margin-top:0">Pengaturan lanjutan</h3><div class="row"><div><label>Arah terbang (°)</label><input id="heading" type="number" value="0" min="0" max="359"></div><div><label>Gimbal pitch (°)</label><input id="gimbal" type="number" value="-90"></div></div><div class="row"><div><label>Sinyal hilang</label><select id="lost"><option value="goBack">RTH</option><option value="hover">Hover</option></select></div><div><label>Setelah selesai</label><select id="finishAction"><option value="goHome">RTH</option><option value="noAction">Hover</option><option value="land">Mendarat</option></select></div></div></div>
 <div class="buttons"><button class="teal" id="makeRoute">Buat / perbarui rute</button></div>
 </section>
 <section class="panel" id="s4"><h1>Periksa misi</h1><div class="summary"><div>Luas area<b id="rArea">—</b></div><div>Waypoint<b id="rPoints">—</b></div><div>Panjang rute<b id="rLength">—</b></div><div>Durasi estimasi<b id="rDuration">—</b></div><div>Estimasi foto<b id="rPhotos">—</b></div><div>Baterai<b id="rBattery">—</b></div></div>
@@ -94,7 +94,7 @@ let reachActions=`<wpml:action>${tag('actionId',3*i)}${tag('actionActuatorFunc',
 if(i===0)reachActions+=`<wpml:action>${tag('actionId',2)}${tag('actionActuatorFunc','gimbalRotate')}<wpml:actionActuatorFuncParam>${tag('gimbalHeadingYawBase','aircraft')}${tag('gimbalRotateMode','absoluteAngle')}${tag('gimbalPitchRotateEnable',1)}${tag('gimbalPitchRotateAngle',pointPitch)}${tag('gimbalRollRotateEnable',0)}${tag('gimbalRollRotateAngle',0)}${tag('gimbalYawRotateEnable',0)}${tag('gimbalYawRotateAngle',0)}${tag('gimbalRotateTimeEnable',0)}${tag('gimbalRotateTime',0)}${tag('payloadPositionIndex',0)}</wpml:actionActuatorFuncParam></wpml:action>`;
 let between=i<route.length-1?`<wpml:actionGroup>${tag('actionGroupId',1)}${tag('actionGroupStartIndex',i)}${tag('actionGroupEndIndex',i+1)}${tag('actionGroupMode','parallel')}<wpml:actionTrigger>${tag('actionTriggerType','betweenAdjacentPoints')}</wpml:actionTrigger><wpml:action>${tag('actionId',3*i+5)}${tag('actionActuatorFunc','gimbalEvenlyRotate')}<wpml:actionActuatorFuncParam>${tag('gimbalPitchRotateAngle',pointPitch)}${tag('gimbalRollRotateAngle',0)}${tag('payloadPositionIndex',0)}</wpml:actionActuatorFuncParam></wpml:action></wpml:actionGroup>`:'';
 const pointAlt=routeHeights[i]||alt,pointPitch=routePitches[i]??pitch;
-return `<Placemark><Point><coordinates>${p[1]},${p[0]}</coordinates></Point>${tag('index',i)}${tag('executeHeight',pointAlt)}${tag('waypointSpeed',speed)}<wpml:waypointHeadingParam>${tag('waypointHeadingMode','followWayline')}${tag('waypointHeadingAngle',0)}${tag('waypointPoiPoint','0.000000,0.000000,0.000000')}${tag('waypointHeadingAngleEnable',1)}${tag('waypointHeadingPathMode','followBadArc')}${tag('waypointHeadingPoiIndex',0)}</wpml:waypointHeadingParam><wpml:waypointTurnParam>${tag('waypointTurnMode',i===route.length-1?'toPointAndStopWithDiscontinuityCurvature':'toPointAndPassWithContinuityCurvature')}${tag('waypointTurnDampingDist',0)}</wpml:waypointTurnParam>${tag('useStraightLine',0)}<wpml:actionGroup>${tag('actionGroupId',0)}${tag('actionGroupStartIndex',i)}${tag('actionGroupEndIndex',i)}${tag('actionGroupMode','parallel')}<wpml:actionTrigger>${tag('actionTriggerType','reachPoint')}</wpml:actionTrigger>${reachActions}</wpml:actionGroup>${between}<wpml:waypointGimbalHeadingParam>${tag('waypointGimbalPitchAngle',pointPitch)}${tag('waypointGimbalYawAngle',0)}</wpml:waypointGimbalHeadingParam></Placemark>`;
+return `<Placemark><Point><coordinates>${p[1]},${p[0]}</coordinates></Point>${tag('index',i)}${tag('executeHeight',pointAlt)}${tag('waypointSpeed',speed)}<wpml:waypointHeadingParam>${tag('waypointHeadingMode','followWayline')}${tag('waypointHeadingAngle',n('heading',0))}${tag('waypointPoiPoint','0.000000,0.000000,0.000000')}${tag('waypointHeadingAngleEnable',1)}${tag('waypointHeadingPathMode','followBadArc')}${tag('waypointHeadingPoiIndex',0)}</wpml:waypointHeadingParam><wpml:waypointTurnParam>${tag('waypointTurnMode',i===route.length-1?'toPointAndStopWithDiscontinuityCurvature':'toPointAndPassWithContinuityCurvature')}${tag('waypointTurnDampingDist',0)}</wpml:waypointTurnParam>${tag('useStraightLine',0)}<wpml:actionGroup>${tag('actionGroupId',0)}${tag('actionGroupStartIndex',i)}${tag('actionGroupEndIndex',i)}${tag('actionGroupMode','parallel')}<wpml:actionTrigger>${tag('actionTriggerType','reachPoint')}</wpml:actionTrigger>${reachActions}</wpml:actionGroup>${between}<wpml:waypointGimbalHeadingParam>${tag('waypointGimbalPitchAngle',pointPitch)}${tag('waypointGimbalYawAngle',0)}</wpml:waypointGimbalHeadingParam></Placemark>`;
 }).join('');
 let dist=missionStats.length||0,dur=missionStats.secs||0;
 let tmpl=`<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2" xmlns:wpml="${wp}"><Document>${tag('author','LitoMap')}${tag('createTime',stamp)}${tag('updateTime',stamp)}${missionTemplate}</Document></kml>`;
@@ -210,20 +210,20 @@ $('drone').addEventListener('change',()=>{$('customCamera').style.display=$('dro
 ['alt','front','side','speed','spacing','interval'].forEach(id=>$(id).addEventListener('change',()=>{calcGsd();if(step===3&&areaPts.length>=3)buildRoute()}));calcGsd();
 function xy(p,o){let R=6378137;return [(p[1]-o[1])*Math.PI/180*R*Math.cos(o[0]*Math.PI/180),(p[0]-o[0])*Math.PI/180*R]}
 function ll(p,o){let R=6378137;return [o[0]+p[1]/R*180/Math.PI,o[1]+p[0]/(R*Math.cos(o[0]*Math.PI/180))*180/Math.PI]}
-function applyRotation(value,refresh=true){
+function applyRotation(value,refresh=true,source='heading'){
  const a=((Math.round(Number(value)||0)%360)+360)%360;
- $('rotateAngle').value=String(a);$('heading').value=String(a);
+ if(source!=='slider')$('rotateAngle').value=String(a);
+ if(source!=='heading')$('heading').value=String(a);
  $('rotateValue').textContent=a+'°';$('rotationHint').textContent='Sudut aktif: '+a+'°';
  if(refresh&&step===3&&areaPts.length>=3){buildRoute();status('Rotasi '+a+'° diterapkan; '+route.length+' waypoint dihitung ulang.');}
  else if(refresh)status('Rotasi disetel ke '+a+'°. Rute akan dihitung saat area siap.');
 }
-window.litoMapRotation=value=>applyRotation(value,true);
-window.litoMapDoubleGrid=checked=>{ $('doubleGrid').checked=!!checked;if(step===3&&areaPts.length>=3)buildRoute();status(checked?'Double Grid aktif.':'Double Grid nonaktif.');};
-$('rotateAngle').addEventListener('input',e=>applyRotation(e.target.value,true));
-$('rotateAngle').addEventListener('change',e=>applyRotation(e.target.value,true));
-$('rotateAngle').addEventListener('touchend',e=>{const v=e.target.value;setTimeout(()=>applyRotation(v,true),0);},{passive:true});
-$('heading').addEventListener('input',e=>applyRotation(e.target.value,true));
-$('heading').addEventListener('change',e=>applyRotation(e.target.value,true));
+window.litoMapRotation=value=>applyRotation(value,true,'slider');
+window.litoMapDoubleGrid=checked=>{ $('doubleGrid').checked=!!checked;if(step===3&&areaPts.length>=3)buildRoute();status(checked?'Double Grid aktif. Rute silang dihitung ulang.':'Double Grid nonaktif. Rute tunggal dihitung ulang.');};
+$('rotateAngle').addEventListener('input',e=>applyRotation(e.target.value,true,'slider'));
+$('rotateAngle').addEventListener('change',e=>applyRotation(e.target.value,true,'slider'));
+$('heading').addEventListener('input',e=>applyRotation(e.target.value,true,'heading'));
+$('heading').addEventListener('change',e=>applyRotation(e.target.value,true,'heading'));
 $('rotateMinus').onclick=()=>applyRotation(n('heading',0)-15,true);
 $('rotatePlus').onclick=()=>applyRotation(n('heading',0)+15,true);
 $('rotateReset').onclick=()=>applyRotation(0,true);
@@ -404,19 +404,13 @@ $('loadDjiTemplate').onclick=()=>$('djiTemplateFile').click();
 $('djiTemplateFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(!f.name.toLowerCase().endsWith('.kmz'))throw Error('Pilih file KMZ yang disimpan dari DJI Fly.');const z=await JSZip.loadAsync(f);const files=Object.keys(z.files);const tf=files.find(x=>/wpmz\/template\.kml$/i.test(x));const wf=files.find(x=>/wpmz\/waylines\.wpml$/i.test(x));if(!tf||!wf)throw Error('File bukan paket WPML DJI Fly (folder wpmz/template.kml dan waylines.wpml tidak ditemukan).');const tx=await z.file(tf).async('text'),wx=await z.file(wf).async('text');const parser=new DOMParser();const docs=[parser.parseFromString(tx,'application/xml'),parser.parseFromString(wx,'application/xml')];if(docs.some(d=>d.querySelector('parsererror')))throw Error('XML template/waylines tidak dapat dibaca.');const vals=docs.flatMap(d=>[...d.getElementsByTagName('*')]);const get=(name)=>{const el=vals.find(x=>x.localName===name);return el?el.textContent.trim():null};const de=get('droneEnumValue'),ds=get('droneSubEnumValue');if(!de||!/^\d+$/.test(de))throw Error('Kode drone tidak ditemukan di template. Buat dan simpan ulang misi contoh di DJI Fly.');const payloadNode=vals.find(x=>x.localName==='payloadInfo');const payloadXml=payloadNode?new XMLSerializer().serializeToString(payloadNode):'';djiTemplateMeta={droneEnumValue:de,droneSubEnumValue:ds||'0',payloadXml,templateText:tx,waylinesText:wx,fileName:f.name};$('templateStatus').textContent='Template terbaca: '+f.name+' · droneEnumValue '+de+' · subEnum '+(ds||'0')+'.';status('Template DJI Fly berhasil dibaca. Identitas drone tidak lagi menggunakan kode tebakan.');}catch(err){djiTemplateMeta=null;$('templateStatus').textContent='Gagal membaca template: '+err.message;status('Template tidak valid: '+err.message)}e.target.value=''};
 $('exportJson').onclick=()=>download('litomap-ringkasan.json',JSON.stringify({area:areaPts,route,settings:{alt:n('alt',80),speed:n('speed',8),front:n('front',80),side:n('side',70),spacing:n('spacing',20),type,pathType},stats:missionStats},null,2),'application/json');
 
-$('import').onclick=()=>$('file').click();
+$('import').onclick=()=>{status('Pilih file KML atau KMZ dari aplikasi File.');$('file').click();};
 $('file').onchange=async e=>{
  const f=e.target.files&&e.target.files[0]; if(!f)return;
  try{
   let xmlText;
-  if(/\.kmz$/i.test(f.name)){
-   if(typeof JSZip==='undefined')throw Error('Pustaka pembaca KMZ belum termuat. Periksa koneksi internet lalu muat ulang.');
-   const z=await JSZip.loadAsync(f);
-   const names=Object.keys(z.files).filter(x=>/\.kml$/i.test(x)&&!z.files[x].dir);
-   if(!names.length)throw Error('Tidak ditemukan dokumen KML di dalam KMZ.');
-   const key=names.find(x=>/(^|\/)doc\.kml$/i.test(x))||names[0];
-   xmlText=await z.file(key).async('text');
-  }else xmlText=await f.text();
+  if(/\.kmz$/i.test(f.name))xmlText=await readKmlFromKmz(f);
+  else xmlText=await f.text();
   const doc=new DOMParser().parseFromString(xmlText,'application/xml');
   if(doc.querySelector('parsererror'))throw Error('Isi KML tidak valid atau rusak.');
   const rings=[];
@@ -428,7 +422,7 @@ $('file').onchange=async e=>{
   }
   if(!rings.length){
    const coords=[...doc.getElementsByTagNameNS('*','coordinates')];
-   for(const el of coords){const pts=parseKmlCoords(el.textContent);if(pts.length>=3)rings.push(pts);}
+   for(const el of coords){const pts=parseKmlCoords(el.textContent);if(pts.length>=4&&hav(pts[0],pts[pts.length-1])<5)rings.push(pts);}
   }
   if(!rings.length)throw Error('Tidak ada koordinat polygon yang dapat dibaca. Pastikan file berisi batas area KML.');
   areaPts=rings.sort((a,b)=>Math.abs(ringArea(b))-Math.abs(ringArea(a)))[0];
@@ -439,6 +433,44 @@ $('file').onchange=async e=>{
  }catch(err){status('Impor KMZ/KML gagal: '+(err&&err.message?err.message:String(err)));}
  e.target.value='';
 };
+async function readKmlFromKmz(file){
+ let firstError='';
+ if(typeof JSZip!=='undefined'){
+  try{
+   const z=await JSZip.loadAsync(file);
+   const names=Object.keys(z.files).filter(x=>/\.kml$/i.test(x)&&!z.files[x].dir);
+   if(names.length){const key=names.find(x=>/(^|\/)doc\.kml$/i.test(x))||names[0];return await z.file(key).async('text');}
+  }catch(err){firstError=err.message||String(err);}
+ }
+ // ZIP central-directory fallback: supports stored and DEFLATE-compressed KML entries.
+ const buf=await file.arrayBuffer(),dv=new DataView(buf),u8=new Uint8Array(buf);
+ let eocd=-1;
+ for(let i=u8.length-22;i>=Math.max(0,u8.length-65557);i--){if(dv.getUint32(i,true)===0x06054b50){eocd=i;break;}}
+ if(eocd<0)throw Error('File bukan arsip ZIP/KMZ yang valid.'+(firstError?' '+firstError:''));
+ const count=dv.getUint16(eocd+10,true),cdOffset=dv.getUint32(eocd+16,true);
+ let pos=cdOffset,entry=null;
+ for(let i=0;i<count&&pos+46<=u8.length;i++){
+  if(dv.getUint32(pos,true)!==0x02014b50)break;
+  const method=dv.getUint16(pos+10,true),csize=dv.getUint32(pos+20,true);
+  const nlen=dv.getUint16(pos+28,true),elen=dv.getUint16(pos+30,true),clen=dv.getUint16(pos+32,true);
+  const local=dv.getUint32(pos+42,true);
+  const name=new TextDecoder().decode(u8.slice(pos+46,pos+46+nlen));
+  if(/\.kml$/i.test(name)&&!name.endsWith('/')){entry={name,method,csize,local};if(/(^|\/)doc\.kml$/i.test(name))break;}
+  pos+=46+nlen+elen+clen;
+ }
+ if(!entry)throw Error('Tidak ditemukan file .kml di dalam KMZ.');
+ const lp=entry.local;
+ if(dv.getUint32(lp,true)!==0x04034b50)throw Error('Header file KML di dalam KMZ rusak.');
+ const start=lp+30+dv.getUint16(lp+26,true)+dv.getUint16(lp+28,true);
+ const compressed=u8.slice(start,start+entry.csize);
+ if(entry.method===0)return new TextDecoder().decode(compressed);
+ if(entry.method!==8)throw Error('Metode kompresi KMZ tidak didukung: '+entry.method+'.');
+ if(typeof DecompressionStream==='undefined')throw Error('Browser tidak mendukung pembacaan KMZ langsung. Coba ekspor ulang sebagai KML.');
+ try{
+  const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return await new Response(stream).text();
+ }catch(err){throw Error('Gagal membuka kompresi KMZ. '+(err.message||String(err)));}
+}
 function parseKmlCoords(raw){
  return String(raw||'').trim().split(/\s+/).map(tok=>{
   const v=tok.split(',').map(Number);
