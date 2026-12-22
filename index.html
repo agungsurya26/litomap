@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#264653"><title>LitoMap v3.7 — Mission Planner</title>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#264653"><title>LitoMap v3.8 — Mission Planner</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{--ink:#264653;--teal:#299f91;--coral:#ed7054;--paper:#fbf8f3;--sand:#f0e8dc;--line:#e6dbce;--muted:#60747d;--white:#fff}
@@ -22,7 +22,7 @@ label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}input,se
 #status{padding:10px;background:#edf4f1;border-radius:10px;font-size:12px;color:#2c7066;margin:10px 0}
 @media(max-width:800px){main{display:flex;flex-direction:column;height:auto} .mapbox{order:0;height:42vh;min-height:320px}#map{min-height:320px}aside{order:1;overflow:visible;padding:14px 16px 125px;border:0}.bottom{gap:8px}.metrics{margin-top:-2px}.metric{padding:2px 6px}.metric b{font-size:16px}.metric small{font-size:8px}h1{font-size:25px}}
 </style></head><body>
-<header><div><div class="brand">Lito<span>Map</span></div><div class="sub">MISSION PLANNER</div></div><div style="font-size:11px;opacity:.8">v3.7 · 4 LANGKAH</div></header>
+<header><div><div class="brand">Lito<span>Map</span></div><div class="sub">MISSION PLANNER</div></div><div style="font-size:11px;opacity:.8">v3.8 · 4 LANGKAH</div></header>
 <main>
 <aside>
 <div class="metrics"><div class="metric"><small>GSD</small><b id="mGsd">—</b></div><div class="metric"><small>TITIK</small><b id="mPoints">0</b></div><div class="metric"><small>DURASI</small><b id="mTime">—</b></div><div class="metric"><small>BATERAI</small><b id="mBattery">—</b></div></div>
@@ -236,16 +236,39 @@ if(locateButton){
 function refreshReview(){if(route.length<2)buildRoute();let st=missionStats;$('rArea').textContent=$('area').textContent;$('rPoints').textContent=route.length;$('rLength').textContent=st.length>1000?(st.length/1000).toFixed(2)+' km':Math.round(st.length)+' m';$('rDuration').textContent=Math.ceil(st.secs/60)+' menit';$('rPhotos').textContent=st.photos;$('rBattery').textContent=Math.max(1,Math.ceil(st.secs/(selectedProfile().flight*60*.70)))+' baterai'}
 function xmlEsc(s){return String(s).replace(/[<>&'"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c]))}
 function kml(){if(route.length<2)throw Error('Buat rute dahulu');let coords=route.map(p=>p[1]+','+p[0]+',0').join(' '),poly=areaPts.map(p=>p[1]+','+p[0]+',0').join(' ');return `<?xml version="1.0"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>LitoMap Mission</name><Placemark><name>Area</name><Polygon><outerBoundaryIs><LinearRing><coordinates>${poly} ${areaPts[0][1]},${areaPts[0][0]},0</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark><Placemark><name>Rute</name><LineString><coordinates>${coords}</coordinates></LineString></Placemark>${route.map((p,i)=>`<Placemark><name>Waypoint ${i+1}</name><Point><coordinates>${p[1]},${p[0]},0</coordinates></Point></Placemark>`).join('')}</Document></kml>`}
-function download(name,data,type='application/octet-stream'){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function download(name,data,type='application/octet-stream'){
+  const blob=data instanceof Blob?data:new Blob([data],{type});
+  const u=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=u;a.download=name;a.textContent='Unduh '+name;
+  a.style.cssText='display:inline-block;margin:10px 8px 4px 0;padding:12px 16px;background:#299f91;color:white;border-radius:10px;font-weight:700;text-decoration:none;word-break:break-word';
+  const box=$('status');box.textContent='File siap. Ketuk tautan berikut untuk menyimpan ke iPhone: ';box.appendChild(a);
+  a.addEventListener('click',()=>setTimeout(()=>URL.revokeObjectURL(u),60000),{once:true});
+}
+
+function makeStoredZip(files){
+  const enc=new TextEncoder(),u16=n=>[n&255,(n>>>8)&255],u32=n=>[n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255];
+  const crc32=data=>{let c=0xffffffff;for(let i=0;i<data.length;i++){c^=data[i];for(let k=0;k<8;k++)c=(c>>>1)^((c&1)?0xedb88320:0)}return (c^0xffffffff)>>>0};
+  const locals=[],centrals=[];let offset=0;
+  for(const f of files){
+    const name=enc.encode(f.name),data=enc.encode(f.text),crc=crc32(data);
+    const local=new Uint8Array([...u32(0x04034b50),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0),...u32(crc),...u32(data.length),...u32(data.length),...u16(name.length),...u16(0),...name,...data]);
+    locals.push(local);
+    const central=new Uint8Array([...u32(0x02014b50),...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0),...u32(crc),...u32(data.length),...u32(data.length),...u16(name.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(offset),...name]);
+    centrals.push(central);offset+=local.length;
+  }
+  const centralSize=centrals.reduce((a,b)=>a+b.length,0),count=files.length;
+  const end=new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(count),...u16(count),...u32(centralSize),...u32(offset),...u16(0)]);
+  return new Blob([...locals,...centrals,end],{type:'application/vnd.google-earth.kmz'});
+}
 $('exportKml').onclick=()=>{try{download('litomap-misi.kml',kml(),'application/vnd.google-earth.kml+xml')}catch(e){status(e.message)}};
 $('exportJson').onclick=()=>download('litomap-ringkasan.json',JSON.stringify({area:areaPts,route,settings:{alt:n('alt',80),speed:n('speed',8),front:n('front',80),side:n('side',70),spacing:n('spacing',20),type,pathType},stats:missionStats},null,2),'application/json');
-$('exportKmz').onclick=async()=>{try{if(!window.JSZip)throw Error('ZIP library tidak termuat.');if(route.length<2)throw Error('Buat rute dahulu.');let z=new JSZip(),wp='http://www.uav.com/wpmz/1.0.2',alt=n('alt',80),speed=n('speed',8),drone=selectedProfile().enum,stamp=Math.floor(Date.now()/1000);
+$('exportKmz').onclick=async()=>{try{if(route.length<2)throw Error('Buat rute dahulu.');let wp='http://www.uav.com/wpmz/1.0.2',alt=n('alt',80),speed=n('speed',8),drone=selectedProfile().enum,stamp=Math.floor(Date.now()/1000);
 let tag=(n,v)=>`<wpml:${n}>${v}</wpml:${n}>`,mission=`<wpml:missionConfig>${tag('flyToWaylineMode','safely')}${tag('finishAction',$('finishAction').value)}${tag('exitOnRCLost','executeLostAction')}${tag('executeRCLostAction',$('lost').value)}${tag('takeOffSecurityHeight',20)}${tag('globalTransitionalSpeed',speed)}${tag('globalRTHHeight',100)}<wpml:droneInfo>${tag('droneEnumValue',drone)}${tag('droneSubEnumValue',0)}</wpml:droneInfo></wpml:missionConfig>`;
 let marks=route.map((p,i)=>`<Placemark><Point><coordinates>${p[1]},${p[0]}</coordinates></Point>${tag('index',i)}${tag('executeHeight',alt)}${tag('waypointSpeed',speed)}<wpml:waypointHeadingParam>${tag('waypointHeadingMode','followWayline')}${tag('waypointHeadingAngle',0)}${tag('waypointPoiPoint','0,0,0')}${tag('waypointHeadingAngleEnable',1)}${tag('waypointHeadingPathMode','followBadArc')}${tag('waypointHeadingPoiIndex',0)}</wpml:waypointHeadingParam><wpml:waypointTurnParam>${tag('waypointTurnMode',i===route.length-1?'toPointAndStopWithDiscontinuityCurvature':'toPointAndPassWithContinuityCurvature')}${tag('waypointTurnDampingDist',0)}</wpml:waypointTurnParam>${tag('useStraightLine',0)}<wpml:actionGroup>${tag('actionGroupId',0)}${tag('actionGroupStartIndex',i)}${tag('actionGroupEndIndex',i)}${tag('actionGroupMode','parallel')}<wpml:actionTrigger>${tag('actionTriggerType','reachPoint')}</wpml:actionTrigger><wpml:action>${tag('actionId',i)}${tag('actionActuatorFunc','takePhoto')}<wpml:actionActuatorFuncParam>${tag('payloadPositionIndex',0)}${tag('useGlobalPayloadLensIndex',0)}</wpml:actionActuatorFuncParam></wpml:action></wpml:actionGroup><wpml:waypointGimbalHeadingParam>${tag('waypointGimbalPitchAngle',n('gimbal',-90))}${tag('waypointGimbalYawAngle',0)}</wpml:waypointGimbalHeadingParam></Placemark>`).join('');
 let dist=missionStats.length||0,dur=missionStats.secs||0;
 let tmpl=`<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2" xmlns:wpml="${wp}"><Document>${tag('author','LitoMap')}${tag('createTime',stamp)}${tag('updateTime',stamp)}${mission}</Document></kml>`;
 let way=`<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2" xmlns:wpml="${wp}"><Document>${mission}<Folder>${tag('templateId',0)}${tag('executeHeightMode','relativeToStartPoint')}${tag('waylineId',0)}${tag('distance',dist)}${tag('duration',dur)}${tag('autoFlightSpeed',speed)}${marks}</Folder></Document></kml>`;
-z.file('wpmz/template.kml',tmpl);z.file('wpmz/waylines.wpml',way);let blob=await z.generateAsync({type:'blob',compression:'DEFLATE'});download('litomap-misi-wpml.kmz',blob);status('KMZ WPML dibuat. Validasi di aplikasi DJI yang mendukung sebelum terbang.')}catch(e){status(e.message)}};
+let blob=makeStoredZip([{name:'wpmz/template.kml',text:tmpl},{name:'wpmz/waylines.wpml',text:way}]);download('litomap-misi-wpml.kmz',blob);}catch(e){$('status').textContent='Ekspor KMZ gagal: '+(e&&e.message?e.message:String(e));}};
 $('import').onclick=()=>$('file').click();$('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let t;if(f.name.toLowerCase().endsWith('.kmz')){let z=await JSZip.loadAsync(f),key=Object.keys(z.files).find(x=>x.toLowerCase().endsWith('.kml'));t=await z.file(key).async('text')}else t=await f.text();let d=new DOMParser().parseFromString(t,'text/xml'),els=[...d.getElementsByTagName('coordinates')],arr=els.map(x=>x.textContent.trim().split(/\s+/).map(q=>q.split(',').map(Number)).filter(q=>q.length>=2&&isFinite(q[0])&&isFinite(q[1])).map(q=>[q[1],q[0]]));areaPts=arr.sort((a,b)=>b.length-a.length)[0];if(areaPts.length>1&&hav(areaPts[0],areaPts.at(-1))<1)areaPts.pop();renderArea();map.fitBounds(L.latLngBounds(areaPts));status('Area berhasil diimpor. Lanjutkan ke pengaturan pola terbang.')}catch(err){status('Impor gagal: '+err.message)}e.target.value=''};
 $('searchBtn').onclick=async()=>{let q=$('searchText').value.trim();if(!q)return;try{let r=await fetch('https://nominatim.openstreetmap.org/search?format=json&q='+encodeURIComponent(q));let a=await r.json();if(!a.length)throw Error('Lokasi tidak ditemukan');map.setView([+a[0].lat,+a[0].lon],17);status('Lokasi ditemukan: '+a[0].display_name)}catch(e){status('Pencarian gagal. Coba nama lokasi lebih spesifik.')}};
 calcGsd();setStep(1);
