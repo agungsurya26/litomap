@@ -65,53 +65,16 @@ label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}input,se
 }
 
 
-/* LitoMap responsive map-first layout */
-main{grid-template-columns:minmax(410px,460px) minmax(0,1fr)}
-aside{min-width:0;overscroll-behavior:contain}
-.mapbox{position:sticky;top:0;height:calc(100dvh - 58px);min-height:0;align-self:start}
-#map{height:100%;min-height:0}
-@media(max-width:800px){
-  main{
-    display:grid;
-    grid-template-columns:minmax(0,1fr);
-    grid-template-rows:minmax(230px,34dvh) auto;
-    height:auto;
-  }
-  .mapbox{
-    grid-row:1;
-    position:sticky;
-    top:0;
-    z-index:20;
-    height:34dvh;
-    min-height:230px;
-    max-height:390px;
-    width:100%;
-    align-self:start;
-    box-shadow:0 3px 12px #0002;
-  }
-  #map{height:100%;min-height:0}
-  aside{
-    grid-row:2;
-    min-width:0;
-    overflow:visible;
-    padding:14px 16px calc(125px + env(safe-area-inset-bottom));
-    border:0;
-  }
-  .bottom{z-index:1300}
-  .maptools{top:8px;right:8px;max-width:calc(100% - 16px)}
-  .maptools button{padding:8px 10px}
-  .rotatebox{scroll-margin-top:36dvh}
-}
-@media(min-width:801px){
-  main{height:calc(100dvh - 58px);overflow:hidden}
-  aside{height:100%;overflow-y:auto;overscroll-behavior:contain}
-  .mapbox{height:calc(100dvh - 58px);min-height:0}
-  #map{height:100%;min-height:0}
-  .bottom{left:18px;right:auto;width:min(420px,calc(100vw - 36px));border:1px solid var(--line);border-radius:16px 16px 0 0}
-}
+/* 3D mission controls — preserve the existing LitoMap palette */
+#area3dSettings,#object3dSettings{border-color:var(--line);background:#fff}
+#area3dSettings .choice button,#object3dSettings .choice button{min-height:58px}
+#orbitCalculation .orbit-row{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 12px;margin-top:7px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+#orbitCalculation .orbit-row.active{border-color:var(--coral);background:#fff7f3}
+#orbitCalculation .orbit-row b{font-size:15px;color:var(--ink)}
+#orbitCalculation .orbit-row span{font-size:12px;color:var(--muted);text-align:right}
 
 </style></head><body>
-<header><div><div class="brand">Lito<span>Map</span></div><div class="sub">MISSION PLANNER</div></div></header>
+<header><div><div class="brand">Lito<span>Map</span></div><div class="sub">MISSION PLANNER</div></div><div style="font-size:11px;opacity:.8">v3.28</div></header>
 <main>
 <aside>
 <div class="metrics"><div class="metric"><small>GSD</small><b id="mGsd">—</b></div><div class="metric"><small>TITIK</small><b id="mPoints">0</b></div><div class="metric"><small>DURASI</small><b id="mTime">—</b></div><div class="metric"><small>BATERAI</small><b id="mBattery">—</b></div></div>
@@ -136,7 +99,43 @@ aside{min-width:0;overscroll-behavior:contain}
 <div class="small" id="droneInfo" style="margin-top:8px;padding:10px;background:#edf4f1;border-radius:10px">DJI Lito X1 dipilih. Waypoint Flight didukung DJI Fly pada Lito X1; ekspor pihak ketiga perlu dicocokkan dengan file misi contoh dari DJI Fly.</div>
 <div class="card"><b>Template misi DJI Fly (wajib untuk Lito X1)</b><p class="small">Pada HP yang menjalankan DJI Fly + RC-N3, buat misi Waypoint contoh (2 titik), simpan, ekspor/salin KMZ-nya ke komputer, lalu pilih file tersebut di sini. LitoMap akan membaca identitas drone/payload dari template agar tidak menebak kode model.</p><div class="buttons"><label class="file-picker" for="djiTemplateFile">Pilih KMZ contoh DJI Fly<input type="file" id="djiTemplateFile" accept=".kmz,application/vnd.google-earth.kmz"></label></div><div class="small" id="templateStatus">Referensi DroneNation yang Anda kirim sudah dimuat (droneEnumValue 68, subEnum 0). Anda tetap dapat memuat template DJI Fly unit sendiri bila tersedia.</div></div>
 <div id="customCamera" class="card" style="display:none"><b>Spesifikasi kamera manual</b><div class="row"><div><label>Lebar sensor (mm)</label><input id="sensorW" type="number" value="9.6" step=".01"></div><div><label>Focal length aktual (mm)</label><input id="focal" type="number" value="6.7" step=".01"></div></div><div class="row"><div><label>Lebar foto (pixel)</label><input id="imageW" type="number" value="8064"></div><div><label>Waktu terbang tipikal (menit)</label><input id="flightMins" type="number" value="23"></div></div></div>
-<label>Jenis pemetaan</label><div class="choice" id="missionType"><button class="selected" data-v="2d">Peta 2D<br><span class="small">Ortomosaik</span></button><button data-v="3da">3D Area<br><span class="small">Kamera miring</span></button><button data-v="3do">3D Objek<br><span class="small">Memutari objek</span></button></div>
+<label>Jenis pemetaan</label><div class="choice" id="missionType"><button class="selected" data-v="2d">Peta 2D<br><span class="small">Ortomosaik</span></button><button data-v="3da">3D Area<br><span class="small">Kamera miring</span></button><button data-v="3do">3D Objek<br><span class="small">Memutari objek</span></button>
+</div>
+
+<div id="area3dSettings" class="card" style="display:none">
+  <b>Pengaturan 3D Area</b>
+  <div class="small" style="margin:6px 0 12px">Atur sudut kamera dan pola lintasan miring untuk pemodelan bangunan.</div>
+  <label>Sudut kamera (dari horizon)</label>
+  <div class="choice" id="cameraAngleChoice">
+    <button type="button" data-angle="45">45°<br><span class="small">Lebih banyak dinding</span></button>
+    <button type="button" class="selected" data-angle="60">60°<br><span class="small">Seimbang</span></button>
+    <button type="button" data-angle="70">70°<br><span class="small">Lebih banyak atap</span></button>
+  </div>
+  <label>Lintasan tegak lurus tambahan</label>
+  <div class="choice" id="perpendicularChoice">
+    <button type="button" class="selected" data-enabled="yes">Ya<br><span class="small">+ ortogonal</span></button>
+    <button type="button" data-enabled="no">Tidak<br><span class="small">Lebih cepat</span></button>
+  </div>
+  <p class="small" id="area3dHint">Kamera miring 60° dari horizon. Jalur kedua ditambahkan untuk mengambil sisi bangunan dari arah berbeda.</p>
+</div>
+
+<div id="object3dSettings" class="card" style="display:none">
+  <b>Pengaturan 3D Objek</b>
+  <p class="small">Gambar tapak objek di peta. LitoMap menghitung tingkat orbit, jarak, dan sudut gimbal otomatis dari ukuran objek.</p>
+  <div class="row">
+    <div><label>Tinggi objek (m)</label><input id="objectHeight" type="number" min="3" max="500" value="30"></div>
+    <div><label>Jarak orbit maksimum (m)</label><input id="objectDistance" type="number" min="5" max="500" value="67"></div>
+  </div>
+  <label>Jumlah putaran</label>
+  <div class="choice" id="orbitCountChoice">
+    <button type="button" data-rounds="2">2 putaran<br><span class="small">Lebih cepat</span></button>
+    <button type="button" class="selected" data-rounds="3">3 putaran<br><span class="small">Lebih detail</span></button>
+  </div>
+  <label>Foto per putaran</label>
+  <input id="photosPerOrbit" type="number" min="12" max="120" step="4" value="36">
+  <div id="orbitCalculation" class="small" style="margin-top:12px">Tingkat orbit dan sudut gimbal dihitung otomatis setelah tapak objek digambar.</div>
+</div>
+
 <h2>Preset</h2><div class="row3"><button class="preset" data-preset="fast"><b>Cepat</b><span>100 m · 75/65</span></button><button class="preset selected" data-preset="standard"><b>Standar</b><span>80 m · 80/70</span></button><button class="preset" data-preset="detail"><b>Detail</b><span>50 m · 85/75</span></button></div>
 <div class="card"><div class="row"><div><label>Ketinggian</label><input id="alt" type="number" value="80"></div><div><label>GSD (cm/px)</label><input id="gsd" value="2.78" readonly></div></div>
 <div class="row"><div><label>Kecepatan (m/s)</label><input id="speed" type="number" value="8"></div><div><label>Jarak antar jalur (m)</label><input id="spacing" type="number" value="20"></div></div>
@@ -257,7 +256,54 @@ $('finish').onclick=()=>{drawing=false;if(areaPts.length<3)status('Area membutuh
 $('undo').onclick=()=>{areaPts.pop();renderArea();clearRoute()};$('clear').onclick=()=>{areaPts=[];renderArea();clearRoute();status('Area dihapus.')};
 map.on('click',e=>{let p=[e.latlng.lat,e.latlng.lng];if(drawing){areaPts.push(p);renderArea();if(step===3&&areaPts.length>=3)buildRoute()}});
 function clearRoute(){route=[];routeHeights=[];routePitches=[];routeLayer.clearLayers();$('mPoints').textContent='0';$('mTime').textContent='—';$('mBattery').textContent='—'}
-$('missionType').onclick=e=>{let b=e.target.closest('button[data-v]');if(!b)return;type=b.dataset.v;document.querySelectorAll('#missionType button').forEach(x=>x.classList.toggle('selected',x===b));status(type==='2d'?'Mode Peta 2D dipilih.':type==='3da'?'Mode 3D Area: dua lintasan silang dengan sudut kamera miring akan dibuat.':'Mode 3D Objek: rute orbit tiga tingkat dibuat dari pusat dan ukuran polygon; cek radius dan tinggi sebelum terbang.');if(step===3&&areaPts.length>=3)buildRoute()};
+$('missionType').onclick=e=>{let b=e.target.closest('button[data-v]');if(!b)return;type=b.dataset.v;document.querySelectorAll('#missionType button').forEach(x=>x.classList.toggle('selected',x===b));status(type==='2d'?'Mode Peta 2D dipilih.':type==='3da'?'Mode 3D Area: dua lintasan silang dengan sudut kamera miring akan dibuat.':'Mode 3D Objek: rute orbit tiga tingkat dibuat dari pusat dan ukuran polygon; cek radius dan tinggi sebelum terbang.');update3DSettings();if(step===3&&areaPts.length>=3)buildRoute()};
+
+let areaCameraAngle=60, addPerpendicular=true, orbitRounds=3;
+function update3DSettings(){
+  $('area3dSettings').style.display=type==='3da'?'block':'none';
+  $('object3dSettings').style.display=type==='3do'?'block':'none';
+  if(type==='3da'){
+    const pitch=-(90-areaCameraAngle);
+    $('area3dHint').textContent='Kamera miring '+areaCameraAngle+'° dari horizon (gimbal '+pitch+'°). '+(addPerpendicular?'Lintasan ortogonal ditambahkan untuk mengambil sisi bangunan dari arah berbeda.':'Hanya satu arah lintasan untuk misi lebih cepat.');
+  }
+  if(type==='3do')renderOrbitCalculation();
+}
+function renderOrbitCalculation(){
+  const h=Math.max(3,n('objectHeight',30)),d=Math.max(5,n('objectDistance',67));
+  const count=Math.max(12,Math.min(120,Math.round(n('photosPerOrbit',36))));
+  const fractions=orbitRounds===2?[.82,.56]:[.90,.68,.46];
+  const radii=orbitRounds===2?[d,d*.48]:[d,d*.61,d*.22];
+  const rows=fractions.map((f,i)=>{
+    const cameraZ=h*f;
+    const targetZ=h*.5;
+    const pitch=-Math.atan2(Math.max(0,cameraZ-targetZ),Math.max(1,radii[i]))*180/Math.PI;
+    return {level:i+1,radius:radii[i],height:cameraZ,pitch:Math.max(-80,Math.min(-3,pitch)),photos:count};
+  });
+  $('orbitCalculation').innerHTML='<b>Putaran dihitung otomatis</b>'+rows.map((r,i)=>'<div class="orbit-row '+(i===rows.length-1?'active':'')+'"><b>'+r.level+' · '+r.radius.toFixed(0)+' m</b><span>tinggi '+r.height.toFixed(1)+' m<br>gimbal '+r.pitch.toFixed(0)+'° · '+r.photos+' foto</span></div>').join('');
+  return rows;
+}
+$('cameraAngleChoice').onclick=e=>{
+  const b=e.target.closest('button[data-angle]');if(!b)return;
+  areaCameraAngle=Number(b.dataset.angle);
+  $('cameraAngleChoice').querySelectorAll('button').forEach(x=>x.classList.toggle('selected',x===b));
+  update3DSettings();if(step===3&&areaPts.length>=3)buildRoute();
+};
+$('perpendicularChoice').onclick=e=>{
+  const b=e.target.closest('button[data-enabled]');if(!b)return;
+  addPerpendicular=b.dataset.enabled==='yes';
+  $('perpendicularChoice').querySelectorAll('button').forEach(x=>x.classList.toggle('selected',x===b));
+  update3DSettings();if(step===3&&areaPts.length>=3)buildRoute();
+};
+$('orbitCountChoice').onclick=e=>{
+  const b=e.target.closest('button[data-rounds]');if(!b)return;
+  orbitRounds=Number(b.dataset.rounds);
+  $('orbitCountChoice').querySelectorAll('button').forEach(x=>x.classList.toggle('selected',x===b));
+  update3DSettings();if(step===3&&areaPts.length>=3)buildRoute();
+};
+['objectHeight','objectDistance','photosPerOrbit'].forEach(id=>$(id).addEventListener('input',()=>{
+  if(type==='3do'){renderOrbitCalculation();if(step===3&&areaPts.length>=3)buildRoute();}
+}));
+
 $('pathType').onclick=e=>{let b=e.target.closest('button[data-v]');if(!b)return;pathType=b.dataset.v;document.querySelectorAll('#pathType button').forEach(x=>x.classList.toggle('selected',x===b));if(step===3&&areaPts.length>=3)buildRoute()};
 document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-preset]').forEach(x=>x.classList.toggle('selected',x===b));let v=b.dataset.preset,vals=v==='fast'?[100,75,65]:v==='detail'?[50,85,75]:[80,80,70];$('alt').value=vals[0];$('front').value=vals[1];$('side').value=vals[2];$('spacing').value=v==='fast'?30:v==='detail'?12:20;calcGsd();if(step===3&&areaPts.length>=3)buildRoute()});
 let djiTemplateMeta={droneEnumValue:'68',droneSubEnumValue:'0',payloadXml:'',fileName:'Referensi DroneNation yang diberikan pengguna',source:'user-drone-nation-reference'};
@@ -329,7 +375,7 @@ function buildRoute(){
  const footprint=n('alt',80)*sensorH/focal;
  const overlap=Math.min(95,Math.max(0,n('front',80)))/100;
  const photoStep=Math.max(2,Math.min(n('speed',8)*Math.max(.5,n('interval',2)),footprint*(1-overlap)));
- const sweepAngles=(type==='3da'||$('doubleGrid').checked)?[theta,theta+Math.PI/2]:[theta];
+ const sweepAngles=(type==='3da'&&addPerpendicular)||$('doubleGrid').checked?[theta,theta+Math.PI/2]:[theta];
  let allRoute=[];
  function toGeo(p,u,v){const q=[p[0]*u[0]+p[1]*v[0],p[0]*u[1]+p[1]*v[1]];return ll(q,origin);}
  function makeSweep(angle,passIndex){
@@ -355,26 +401,21 @@ function buildRoute(){
   });
  }
  if(type==='3do'){
-  // Multi-level orbit around the polygon centroid. Radius is derived from the smaller area dimension.
   const center=[areaPts.reduce((v,p)=>v+p[0],0)/areaPts.length,areaPts.reduce((v,p)=>v+p[1],0)/areaPts.length];
-  const local=areaPts.map(p=>xy(p,center));
-  const width=Math.max(...local.map(p=>p[0]))-Math.min(...local.map(p=>p[0]));
-  const height=Math.max(...local.map(p=>p[1]))-Math.min(...local.map(p=>p[1]));
-  const radius=Math.max(8,Math.min(width,height)*.38);
-  const baseAlt=n('alt',80),layers=[baseAlt-10,baseAlt,baseAlt+10],steps=16;
-  layers.forEach((h,layer)=>{
-   for(let i=0;i<steps;i++){
-    const k=(layer%2===0)?i:steps-1-i,ang=2*Math.PI*k/steps+theta;
-    const p=[center[0]+(radius/111320)*Math.sin(ang),center[1]+(radius/(111320*Math.cos(center[0]*Math.PI/180)))*Math.cos(ang)];
-    allRoute.push(p);routeHeights.push(Math.max(10,h));
-    routePitches.push(Math.max(-75,Math.min(-25,n('gimbal',-45))));
-   }
+  const rows=renderOrbitCalculation(),photos=Math.max(12,Math.min(120,Math.round(n('photosPerOrbit',36))));
+  rows.forEach((row,layer)=>{
+    for(let i=0;i<photos;i++){
+      const k=(layer%2===0)?i:photos-1-i,ang=2*Math.PI*k/photos+theta;
+      const lat=center[0]+(row.radius/111320)*Math.sin(ang);
+      const lng=center[1]+(row.radius/(111320*Math.cos(center[0]*Math.PI/180)))*Math.cos(ang);
+      allRoute.push([lat,lng]);routeHeights.push(Math.max(5,row.height));routePitches.push(row.pitch);
+    }
   });
  }else{
   sweepAngles.forEach((a,i)=>makeSweep(a,i));
   allRoute=allRoute.filter((p,i)=>i===0||hav(p,allRoute[i-1])>.5);
   if(pathType==='turn'){const turns=[];allRoute.forEach((p,i)=>{if(i===0||i===allRoute.length-1||i%2===0)turns.push(p)});allRoute=turns;}
-  const pitch=type==='3da'?Math.max(-80,Math.min(-25,n('gimbal',-60))):n('gimbal',-90);
+  const pitch=type==='3da'?-(90-areaCameraAngle):n('gimbal',-90);
   routeHeights=allRoute.map(()=>n('alt',80));routePitches=allRoute.map(()=>pitch);
  }
  route=allRoute;
@@ -382,7 +423,7 @@ function buildRoute(){
  drawRoute();
  const length=route.slice(1).reduce((sum,p,i)=>sum+hav(route[i],p),0);
  const secs=length/Math.max(1,n('speed',8))+route.length*1.5;
- missionStats={length,secs,photos:pathType==='full'?route.length:0};
+ missionStats={length,secs,photos:type==='3do'?route.length:(pathType==='full'?route.length:0)};
  $('mPoints').textContent=route.length;$('mTime').textContent=Math.ceil(secs/60)+' mnt';
  $('mBattery').textContent=Math.max(1,Math.ceil(secs/(selectedProfile().flight*60*.70)))+'×';
  map.fitBounds(L.latLngBounds(route).pad(.2));
@@ -660,10 +701,7 @@ $('searchBtn').onclick=async()=>{
  }catch(err){status('Pencarian gagal: '+err.message);}
  finally{btn.disabled=false;btn.textContent='Cari';}
 };
-calcGsd();setStep(1);
-window.addEventListener('resize',()=>setTimeout(()=>map.invalidateSize({pan:false}),120));
-window.addEventListener('orientationchange',()=>setTimeout(()=>map.invalidateSize({pan:false}),300));
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>map.invalidateSize({pan:false}),180);});
+calcGsd();update3DSettings();setStep(1);
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
 applyRotation(n('heading',0),false);
 </script></body></html>
