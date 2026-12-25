@@ -64,8 +64,54 @@ label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}input,se
  font-size:100px!important;z-index:5!important;
 }
 
+
+/* LitoMap responsive map-first layout */
+main{grid-template-columns:minmax(410px,460px) minmax(0,1fr)}
+aside{min-width:0;overscroll-behavior:contain}
+.mapbox{position:sticky;top:0;height:calc(100dvh - 58px);min-height:0;align-self:start}
+#map{height:100%;min-height:0}
+@media(max-width:800px){
+  main{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:minmax(230px,34dvh) auto;
+    height:auto;
+  }
+  .mapbox{
+    grid-row:1;
+    position:sticky;
+    top:0;
+    z-index:20;
+    height:34dvh;
+    min-height:230px;
+    max-height:390px;
+    width:100%;
+    align-self:start;
+    box-shadow:0 3px 12px #0002;
+  }
+  #map{height:100%;min-height:0}
+  aside{
+    grid-row:2;
+    min-width:0;
+    overflow:visible;
+    padding:14px 16px calc(125px + env(safe-area-inset-bottom));
+    border:0;
+  }
+  .bottom{z-index:1300}
+  .maptools{top:8px;right:8px;max-width:calc(100% - 16px)}
+  .maptools button{padding:8px 10px}
+  .rotatebox{scroll-margin-top:36dvh}
+}
+@media(min-width:801px){
+  main{height:calc(100dvh - 58px);overflow:hidden}
+  aside{height:100%;overflow-y:auto;overscroll-behavior:contain}
+  .mapbox{height:calc(100dvh - 58px);min-height:0}
+  #map{height:100%;min-height:0}
+  .bottom{left:18px;right:auto;width:min(420px,calc(100vw - 36px));border:1px solid var(--line);border-radius:16px 16px 0 0}
+}
+
 </style></head><body>
-<header><div><div class="brand">Lito<span>Map</span></div><div class="sub">MISSION PLANNER</div></div><div style="font-size:11px;opacity:.8">v3.28</div></header>
+<header><div><div class="brand">Lito<span>Map</span></div><div class="sub">MISSION PLANNER</div></div></header>
 <main>
 <aside>
 <div class="metrics"><div class="metric"><small>GSD</small><b id="mGsd">—</b></div><div class="metric"><small>TITIK</small><b id="mPoints">0</b></div><div class="metric"><small>DURASI</small><b id="mTime">—</b></div><div class="metric"><small>BATERAI</small><b id="mBattery">—</b></div></div>
@@ -615,6 +661,9 @@ $('searchBtn').onclick=async()=>{
  finally{btn.disabled=false;btn.textContent='Cari';}
 };
 calcGsd();setStep(1);
+window.addEventListener('resize',()=>setTimeout(()=>map.invalidateSize({pan:false}),120));
+window.addEventListener('orientationchange',()=>setTimeout(()=>map.invalidateSize({pan:false}),300));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>map.invalidateSize({pan:false}),180);});
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
 applyRotation(n('heading',0),false);
 </script></body></html>
