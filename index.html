@@ -273,7 +273,9 @@ function update3DModePanels(){
  $('object3dPanel').style.display=type==='3do'?'block':'none';
  $('presetSection').hidden=(type==='3do'); $('presetSection').style.display=type==='3do'?'none':'block'; $('flightParamsCard').hidden=(type==='3do'); $('flightParamsCard').style.display=type==='3do'?'none':'block';
  if(type==='3da'){
-  $('pitch').value=String(-(90-areaCameraAngle));
+  const selectedPitch=-(90-areaCameraAngle);
+  $('pitch').value=String(selectedPitch);
+  $('gimbal').value=String(selectedPitch);
   $('area3dDescription').textContent='Kamera miring '+areaCameraAngle+'° dari horizon (gimbal '+(-(90-areaCameraAngle))+'°). '+(areaCross?'Dua jalur bersilangan, ditambah lintasan tegak lurus untuk ortomosaik.':'Satu pola jalur miring untuk misi lebih cepat.');
  }
  if(type==='3do')renderObjectOrbitSummary();
@@ -293,9 +295,16 @@ $('areaAngleChoices').onclick=e=>{
  const b=e.target.closest('button[data-angle]');if(!b)return;
  areaCameraAngle=Number(b.dataset.angle);
  $('pitch').value=String(-(90-areaCameraAngle));
+ $('gimbal').value=String(-(90-areaCameraAngle));
  $('areaAngleChoices').querySelectorAll('button').forEach(x=>x.classList.toggle('selected',x===b));
  update3DModePanels();if(step===3&&areaPts.length>=3)buildRoute();
 };
+$('gimbal').addEventListener('change',()=>{
+ if(type==='3da'){
+  const expected=-(90-areaCameraAngle);
+  $('gimbal').value=String(expected);
+ }
+});
 $('areaCrossChoices').onclick=e=>{
  const b=e.target.closest('button[data-cross]');if(!b)return;
  areaCross=b.dataset.cross==='yes';
@@ -407,9 +416,14 @@ function buildRoute(){
  const overlap=Math.min(95,Math.max(0,n('front',80)))/100;
  const photoStep=Math.max(2,Math.min(n('speed',8)*Math.max(.5,n('interval',2)),footprint*(1-overlap)));
  const sweepAngles=(type==='3da'&&areaCross)||$('doubleGrid').checked?[theta,theta+Math.PI/2]:[theta];
- let allRoute=[];
+ let allRoute=[],allPitches=[];
  function toGeo(p,u,v){const q=[p[0]*u[0]+p[1]*v[0],p[0]*u[1]+p[1]*v[1]];return ll(q,origin);}
- function makeSweep(angle,passIndex){
+ function appendPoint(point,pitch){
+  if(!allRoute.length||hav(allRoute[allRoute.length-1],point)>.5){
+   allRoute.push(point);allPitches.push(pitch);
+  }
+ }
+ function makeSweep(angle,passIndex,pitch){
   const u=[Math.cos(angle),Math.sin(angle)],v=[-Math.sin(angle),Math.cos(angle)];
   const projected=areaPts.map(p=>{const q=xy(p,origin);return [q[0]*u[0]+q[1]*u[1],q[0]*v[0]+q[1]*v[1]];});
   const minV=Math.min(...projected.map(p=>p[1])),maxV=Math.max(...projected.map(p=>p[1]));
@@ -426,9 +440,9 @@ function buildRoute(){
   scan.forEach((seg,index)=>{
    let a=[seg[0],seg[1]],b=[seg[2],seg[3]];if((index+passIndex)%2)[a,b]=[b,a];
    const A=toGeo(a,u,v),B=toGeo(b,u,v);
-   if(!allRoute.length||hav(allRoute[allRoute.length-1],A)>.5)allRoute.push(A);
+   appendPoint(A,pitch);
    const leg=hav(A,B),count=pathType==='turn'?1:Math.max(1,Math.ceil(leg/photoStep));
-   for(let k=1;k<=count;k++){const t=k/count;allRoute.push([A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t]);}
+   for(let k=1;k<=count;k++){const t=k/count;appendPoint([A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t],pitch);}
   });
  }
  if(type==='3do'){
@@ -449,11 +463,17 @@ function buildRoute(){
     routePitches.push(Math.max(-80,Math.min(30,pitch)));
   }
  }else{
-  sweepAngles.forEach((a,i)=>makeSweep(a,i));
-  allRoute=allRoute.filter((p,i)=>i===0||hav(p,allRoute[i-1])>.5);
-  if(pathType==='turn'){const turns=[];allRoute.forEach((p,i)=>{if(i===0||i===allRoute.length-1||i%2===0)turns.push(p)});allRoute=turns;}
-  const pitch=type==='3da'?-(90-areaCameraAngle):n('pitch',-90);
-  routeHeights=allRoute.map(()=>n('alt',80));routePitches=allRoute.map(()=>pitch);
+  const obliquePitch=type==='3da'?-(90-areaCameraAngle):n('pitch',-90);
+  sweepAngles.forEach((a,i)=>makeSweep(a,i,obliquePitch));
+  // The optional extra pass is a separate nadir grid for orthomosaic coverage.
+  // Oblique cross-grid passes retain the user-selected camera angle.
+  if(type==='3da'&&areaCross)makeSweep(theta,2,-90);
+  if(pathType==='turn'){
+   const turns=[],turnPitches=[];
+   allRoute.forEach((p,i)=>{if(i===0||i===allRoute.length-1||i%2===0){turns.push(p);turnPitches.push(allPitches[i]);}});
+   allRoute=turns;allPitches=turnPitches;
+  }
+  routeHeights=allRoute.map(()=>n('alt',80));routePitches=allPitches.slice();
  }
  route=allRoute;
  if(route.length<2){status('Rute tidak terbentuk. Perbesar area atau kurangi jarak antarjalur.');return}
