@@ -20,7 +20,7 @@ label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}input,se
 .toggle{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}.toggle input{width:22px;min-height:22px}
 .summary{background:var(--sand);padding:14px;border-radius:16px;display:grid;grid-template-columns:1fr 1fr;gap:12px}.summary b{font-size:19px;display:block}
 #status{padding:10px;background:#edf4f1;border-radius:10px;font-size:12px;color:#2c7066;margin:10px 0}
-@media(max-width:800px){main{display:flex;flex-direction:column;height:auto} .mapbox{order:0;height:42vh;min-height:320px}#map{min-height:320px}aside{order:1;overflow:visible;padding:14px 16px 125px;border:0}.bottom{gap:8px}.metrics{margin-top:-2px}.metric{padding:2px 6px}.metric b{font-size:16px}.metric small{font-size:8px}h1{font-size:25px}}
+@media(max-width:800px){main{display:flex;flex-direction:column;height:auto} .mapbox{order:0;position:sticky;top:0;z-index:500;align-self:stretch;width:100%;height:42vh;min-height:320px;flex:0 0 42vh;background:var(--paper)}#map{min-height:320px;position:relative}aside{order:1;overflow:visible;padding:14px 16px 125px;border:0}.bottom{gap:8px}.metrics{margin-top:-2px}.metric{padding:2px 6px}.metric b{font-size:16px}.metric small{font-size:8px}h1{font-size:25px}}
 
 /* LitoMap v3.28: native file picker for iOS Safari + desktop drag/drop */
 .file-picker{
@@ -41,7 +41,7 @@ label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}input,se
 .file-picker:focus-within{outline:3px solid rgba(41,159,145,.28)}
 
 
-/* Match DroneNation's tap-card-to-open-Files interaction */
+/* Tap-card file import interaction */
 .file-import-tile{
  position:relative!important;display:flex!important;flex-direction:column!important;
  align-items:flex-start!important;justify-content:center!important;gap:5px!important;
@@ -98,7 +98,7 @@ label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}input,se
 <optgroup label="Non-DJI / umum"><option value="autel-evo2-pro">Autel EVO II Pro · 20 MP · 1″</option><option value="parrot-anafi-ai">Parrot ANAFI Ai · 48 MP · 1/2″</option><option value="custom">Drone lain · isi spesifikasi kamera sendiri</option></optgroup>
 </select>
 <div class="small" id="droneInfo" style="margin-top:8px;padding:10px;background:#edf4f1;border-radius:10px">DJI Lito X1 dipilih. Waypoint Flight didukung DJI Fly pada Lito X1; ekspor pihak ketiga perlu dicocokkan dengan file misi contoh dari DJI Fly.</div>
-<div class="card"><b>Template misi DJI Fly (wajib untuk Lito X1)</b><p class="small">Pada HP yang menjalankan DJI Fly + RC-N3, buat misi Waypoint contoh (2 titik), simpan, ekspor/salin KMZ-nya ke komputer, lalu pilih file tersebut di sini. LitoMap akan membaca identitas drone/payload dari template agar tidak menebak kode model.</p><div class="buttons"><label class="file-picker" for="djiTemplateFile">Pilih KMZ contoh DJI Fly<input type="file" id="djiTemplateFile" accept=".kmz,application/vnd.google-earth.kmz"></label></div><div class="small" id="templateStatus">Referensi DroneNation yang Anda kirim sudah dimuat (droneEnumValue 68, subEnum 0). Anda tetap dapat memuat template DJI Fly unit sendiri bila tersedia.</div></div>
+<div class="card"><b>Template misi DJI Fly (wajib untuk Lito X1)</b><p class="small">Pada HP yang menjalankan DJI Fly + RC-N3, buat misi Waypoint contoh (2 titik), simpan, ekspor/salin KMZ-nya ke komputer, lalu pilih file tersebut di sini. LitoMap akan membaca identitas drone/payload dari template agar tidak menebak kode model.</p><div class="buttons"><label class="file-picker" for="djiTemplateFile">Pilih KMZ contoh DJI Fly<input type="file" id="djiTemplateFile" accept=".kmz,application/vnd.google-earth.kmz"></label></div><div class="small" id="templateStatus">Profil DJI Lito X1 siap digunakan. Anda tetap dapat memuat template DJI Fly unit sendiri bila tersedia.</div></div>
 <div id="customCamera" class="card" style="display:none"><b>Spesifikasi kamera manual</b><div class="row"><div><label>Lebar sensor (mm)</label><input id="sensorW" type="number" value="9.6" step=".01"></div><div><label>Focal length aktual (mm)</label><input id="focal" type="number" value="6.7" step=".01"></div></div><div class="row"><div><label>Lebar foto (pixel)</label><input id="imageW" type="number" value="8064"></div><div><label>Waktu terbang tipikal (menit)</label><input id="flightMins" type="number" value="23"></div></div></div>
 <label>Jenis pemetaan</label><div class="choice" id="missionType"><button class="selected" data-v="2d">Peta 2D<br><span class="small">Ortomosaik</span></button><button data-v="3da">3D Area<br><span class="small">Kamera miring</span></button><button data-v="3do">3D Objek<br><span class="small">Memutari objek</span></button></div>
 
@@ -149,9 +149,9 @@ label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}input,se
 <h2>Checklist sebelum terbang</h2><div class="card"><label><input type="checkbox" class="check"> Ruang udara dan izin penerbangan sudah diperiksa</label><label><input type="checkbox" class="check"> Cuaca dan angin aman</label><label><input type="checkbox" class="check"> Baterai, RTH, kompas dan GNSS siap</label><label><input type="checkbox" class="check"> Obstacle, kabel, pohon dan orang sudah diperiksa</label><label><input type="checkbox" class="check"> Misi sudah diverifikasi di aplikasi DJI yang kompatibel</label></div>
 <div class="buttons"><button type="button" class="teal" id="exportKmz" onclick="return window.litoExportNow(event)">EKSPOR KMZ / WPML</button></div>
 <div class="buttons"><button class="secondary" id="exportJson">Simpan ringkasan JSON</button></div>
-<p class="small">Lito X1: identitas drone memakai referensi KMZ DroneNation yang Anda kirim (68/0). Ekspor tersedia; bila punya template DJI Fly asli, muat untuk mengganti referensi. Gimbal -90° dibuat melalui action WPML. Periksa hasil di DJI Fly sebelum terbang.</p>
+<p class="small">Profil DJI Lito X1 telah dipilih. Ekspor misi tersedia; bila memiliki template DJI Fly asli, Anda dapat memuatnya untuk mengganti profil. Periksa hasil di DJI Fly sebelum terbang.</p>
 </section>
-<div id="status" role="status" aria-live="polite" style="overflow-wrap:anywhere;padding:12px;border-radius:12px;min-height:48px;">Referensi DroneNation Lito X1 termuat (droneEnumValue 68 / subEnum 0). Gambar area untuk memulai.</div>
+<div id="status" role="status" aria-live="polite" style="overflow-wrap:anywhere;padding:12px;border-radius:12px;min-height:48px;">Profil DJI Lito X1 siap digunakan. Gambar area untuk memulai.</div>
 </aside>
 <section class="mapbox"><div id="map"></div><div id="gpsToast" role="status" aria-live="polite"></div><div class="maptools"><button id="mapDraw">＋ Batas</button><button class="secondary" id="mapRoute">Rute</button><button class="teal" id="locateMe">◎ Lokasi saya</button></div></section>
 </main>
@@ -193,7 +193,7 @@ try{
 }
 download(`LitoMap_${exportNo}.kmz`,blob);
 }catch(e){$('status').textContent='Ekspor KMZ gagal: '+(e&&e.message?e.message:String(e));}};
-function setStep(s){step=Math.max(1,Math.min(4,s));for(let i=1;i<=4;i++){$('s'+i).classList.toggle('active',i===step);$('p'+i).className=i<step?'done':i===step?'active':''}$('stepLabel').textContent='LANGKAH '+step+'/4';$('back').disabled=step===1;$('next').textContent=step===4?'Selesai':'Lanjut';$('bottomCaption').textContent='Misi dibuat dari '+areaPts.length+' titik sudut.';if(step===3&&areaPts.length>=3)buildRoute();if(step===4)refreshReview();setTimeout(()=>map.invalidateSize(),100)}
+function setStep(s){step=Math.max(1,Math.min(4,s));if(step===3&&type!=='3do')syncAdvancedGimbal();for(let i=1;i<=4;i++){$('s'+i).classList.toggle('active',i===step);$('p'+i).className=i<step?'done':i===step?'active':''}$('stepLabel').textContent='LANGKAH '+step+'/4';$('back').disabled=step===1;$('next').textContent=step===4?'Selesai':'Lanjut';$('bottomCaption').textContent='Misi dibuat dari '+areaPts.length+' titik sudut.';if(step===3&&areaPts.length>=3)buildRoute();if(step===4)refreshReview();setTimeout(()=>map.invalidateSize(),100)}
 $('back').onclick=()=>setStep(step-1);$('next').onclick=()=>{if(step===1&&areaPts.length<3){status('Tentukan area minimal 3 titik terlebih dahulu.');return}if(step===3&&route.length<2)buildRoute();if(step<4)setStep(step+1);else status('Periksa checklist, lalu ekspor misi.');};
 let areaPolygon=null,vertexMarkers=[];
 let polygonDrag=null;
@@ -256,6 +256,7 @@ function clearRoute(){route=[];routeHeights=[];routePitches=[];routeLayer.clearL
 $('missionType').onclick=e=>{let b=e.target.closest('button[data-v]');if(!b)return;type=b.dataset.v;document.querySelectorAll('#missionType button').forEach(x=>x.classList.toggle('selected',x===b));status(type==='2d'?'Mode Peta 2D dipilih.':type==='3da'?'Mode 3D Area: dua lintasan silang dengan sudut kamera miring akan dibuat.':'Mode 3D Objek: drone mengorbit pada radius tetap dalam satu jalur spiral turun dari atas ke bawah objek; periksa jarak dan tinggi sebelum terbang.');update3DModePanels();if(step===3&&areaPts.length>=3)buildRoute()};
 
 let areaCameraAngle=60, areaCross=true, objectRounds=3;
+function syncAdvancedGimbal(){if(type!=='3do')$('gimbal').value=String(n('pitch',-90));}
 function objectOrbitLevels(){
  const h=Math.max(5,n('objectHeight',30)),d=Math.max(10,n('objectDistance',67));
  // Radius mendatar tetap; drone hanya naik bertahap pada sumbu ketinggian.
@@ -273,6 +274,7 @@ function update3DModePanels(){
  $('presetSection').hidden=(type==='3do'); $('presetSection').style.display=type==='3do'?'none':'block'; $('flightParamsCard').hidden=(type==='3do'); $('flightParamsCard').style.display=type==='3do'?'none':'block';
  if(type==='3da'){
   $('pitch').value=String(-(90-areaCameraAngle));
+  $('gimbal').value=$('pitch').value;
   $('area3dDescription').textContent='Kamera miring '+areaCameraAngle+'° dari horizon (gimbal '+(-(90-areaCameraAngle))+'°). '+(areaCross?'Dua jalur bersilangan, ditambah lintasan tegak lurus untuk ortomosaik.':'Satu pola jalur miring untuk misi lebih cepat.');
  }
  if(type==='3do')renderObjectOrbitSummary();
@@ -288,7 +290,7 @@ function renderObjectOrbitSummary(){
  });
  $('objectOrbitSummary').innerHTML='Satu jalur spiral kontinu · radius tetap '+radius+' m'+lapRows.join('');
 }
-$('areaAngleChoices').onclick=e=>{
+$('pitch').addEventListener('input',()=>{if(type!=='3do')$('gimbal').value=$('pitch').value;}); $('gimbal').addEventListener('input',()=>{if(type!=='3do')$('pitch').value=$('gimbal').value;}); $('areaAngleChoices').onclick=e=>{
  const b=e.target.closest('button[data-angle]');if(!b)return;
  areaCameraAngle=Number(b.dataset.angle);
  $('pitch').value=String(-(90-areaCameraAngle));
@@ -313,7 +315,7 @@ $('objectRoundChoices').onclick=e=>{
 
 $('pathType').onclick=e=>{let b=e.target.closest('button[data-v]');if(!b)return;pathType=b.dataset.v;document.querySelectorAll('#pathType button').forEach(x=>x.classList.toggle('selected',x===b));if(step===3&&areaPts.length>=3)buildRoute()};
 document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-preset]').forEach(x=>x.classList.toggle('selected',x===b));let v=b.dataset.preset,vals=v==='fast'?[100,75,65]:v==='detail'?[50,85,75]:[80,80,70];$('alt').value=vals[0];$('front').value=vals[1];$('side').value=vals[2];$('spacing').value=v==='fast'?30:v==='detail'?12:20;calcGsd();if(step===3&&areaPts.length>=3)buildRoute()});
-let djiTemplateMeta={droneEnumValue:'68',droneSubEnumValue:'0',payloadXml:'',fileName:'Referensi DroneNation yang diberikan pengguna',source:'user-drone-nation-reference'};
+let djiTemplateMeta={droneEnumValue:'68',droneSubEnumValue:'0',payloadXml:'',fileName:'Profil DJI Lito X1',source:'user-drone-nation-reference'};
 const cameraProfiles={
 'lito-x1':{name:'DJI Lito X1',sensor:9.6,focal:6.7,width:8064,mp:48,flight:23,enum:null,kind:'DJI Fly Waypoint · template KMZ diperlukan',note:'Waypoint Flight didukung DJI Fly pada Lito X1. Untuk KMZ pihak ketiga, gunakan template misi DJI Fly dari unit Anda; kode drone/payload tidak ditebak.'},
 'lito-1':{name:'DJI Lito 1',sensor:6.4,focal:7.34,width:8000,mp:48,flight:23,enum:0,kind:'Consumer · WPML belum terverifikasi',note:'Profil kamera 1/2″ 48 MP; cek parameter lensa pada varian/firmware yang digunakan.'},
