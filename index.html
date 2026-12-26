@@ -254,7 +254,7 @@ $('finish').onclick=()=>{drawing=false;if(areaPts.length<3)status('Area membutuh
 $('undo').onclick=()=>{areaPts.pop();renderArea();clearRoute()};$('clear').onclick=()=>{areaPts=[];renderArea();clearRoute();status('Area dihapus.')};
 map.on('click',e=>{let p=[e.latlng.lat,e.latlng.lng];if(drawing){areaPts.push(p);renderArea();if(step===3&&areaPts.length>=3)buildRoute()}});
 function clearRoute(){route=[];routeHeights=[];routePitches=[];routeLayer.clearLayers();$('mPoints').textContent='0';$('mTime').textContent='—';$('mBattery').textContent='—'}
-$('missionType').onclick=e=>{let b=e.target.closest('button[data-v]');if(!b)return;type=b.dataset.v;document.querySelectorAll('#missionType button').forEach(x=>x.classList.toggle('selected',x===b));status(type==='2d'?'Mode Peta 2D dipilih.':type==='3da'?'Mode 3D Area: dua lintasan silang dengan sudut kamera miring akan dibuat.':'Mode 3D Objek: drone mengorbit pada radius tetap dalam satu jalur spiral turun dari atas ke bawah objek; periksa jarak dan tinggi sebelum terbang.');update3DModePanels();if(step===3&&areaPts.length>=3)buildRoute()};
+$('missionType').onclick=e=>{let b=e.target.closest('button[data-v]');if(!b)return;type=b.dataset.v;document.querySelectorAll('#missionType button').forEach(x=>x.classList.toggle('selected',x===b));status(type==='2d'?'Mode Peta 2D dipilih.':type==='3da'?'Mode 3D Area: dua lintasan silang dengan sudut kamera miring akan dibuat.':'Mode 3D Objek: drone mengorbit dalam 3 lingkaran datar pada ketinggian berbeda; radius tetap dan tidak berbentuk spiral.');update3DModePanels();if(step===3&&areaPts.length>=3)buildRoute()};
 
 let areaCameraAngle=60, areaCross=true, objectRounds=3;
 function objectOrbitLevels(){
@@ -276,7 +276,7 @@ function update3DModePanels(){
   const selectedPitch=-(90-areaCameraAngle);
   $('pitch').value=String(selectedPitch);
   $('gimbal').value=String(selectedPitch);
-  $('area3dDescription').textContent='Kamera miring '+areaCameraAngle+'° dari horizon (gimbal '+(-(90-areaCameraAngle))+'°). '+(areaCross?'Dua jalur bersilangan, ditambah lintasan tegak lurus untuk ortomosaik.':'Satu pola jalur miring untuk misi lebih cepat.');
+  $('area3dDescription').textContent='Kamera miring '+areaCameraAngle+'° dari horizon (gimbal '+(-(90-areaCameraAngle))+'°). '+(areaCross?'Dua jalur bersilangan dengan kamera miring, ditambah lintasan tegak lurus (-90°) untuk ortomosaik.':'Dua jalur bersilangan dengan kamera miring; tanpa lintasan tegak lurus (-90°).');
  }
  if(type==='3do')renderObjectOrbitSummary();
 }
@@ -287,9 +287,9 @@ function renderObjectOrbitSummary(){
  const hgt=Number(h.value),radius=Number(d.value),turns=objectRounds;
  const lapRows=Array.from({length:turns},(_,i)=>{
    const from=hgt-(hgt-2)*(i/turns),to=hgt-(hgt-2)*((i+1)/turns);
-   return '<div class="orbit-line '+(i===turns-1?'active':'')+'"><b>Putaran '+(i+1)+' · radius '+radius+' m</b><span>tinggi '+from.toFixed(1)+' → '+to.toFixed(1)+' m<br>spiral turun</span></div>';
+   return '<div class="orbit-line '+(i===turns-1?'active':'')+'"><b>Putaran '+(i+1)+' · radius '+radius+' m</b><span>tinggi tetap '+(hgt*(1-(i/turns)*.66)).toFixed(1)+' m<br>orbit datar</span></div>';
  });
- $('objectOrbitSummary').innerHTML='Satu jalur spiral kontinu · radius tetap '+radius+' m'+lapRows.join('');
+ $('objectOrbitSummary').innerHTML=''+turns+' lingkaran datar · radius tetap '+radius+' m'+lapRows.join('');
 }
 $('areaAngleChoices').onclick=e=>{
  const b=e.target.closest('button[data-angle]');if(!b)return;
@@ -415,7 +415,7 @@ function buildRoute(){
  const footprint=n('alt',80)*sensorH/focal;
  const overlap=Math.min(95,Math.max(0,n('front',80)))/100;
  const photoStep=Math.max(2,Math.min(n('speed',8)*Math.max(.5,n('interval',2)),footprint*(1-overlap)));
- const sweepAngles=(type==='3da'&&areaCross)||$('doubleGrid').checked?[theta,theta+Math.PI/2]:[theta];
+ const sweepAngles=type==='3da'||$('doubleGrid').checked?[theta,theta+Math.PI/2]:[theta];
  let allRoute=[],allPitches=[];
  function toGeo(p,u,v){const q=[p[0]*u[0]+p[1]*v[0],p[0]*u[1]+p[1]*v[1]];return ll(q,origin);}
  function appendPoint(point,pitch){
@@ -448,19 +448,33 @@ function buildRoute(){
  if(type==='3do'){
   const center=[areaPts.reduce((v,p)=>v+p[0],0)/areaPts.length,areaPts.reduce((v,p)=>v+p[1],0)/areaPts.length];
   const h=Math.max(5,n('objectHeight',30)),radius=Math.max(10,n('objectDistance',67));
-  const turns=objectRounds,photosPerTurn=36,total=turns*photosPerTurn;
-  const target=h*0.5,groundClearance=2;
-  // Satu jalur spiral kontinu: radius mendatar tetap, altitude turun perlahan
-  // dari atas objek ke dekat permukaan tanah sepanjang 2 atau 3 putaran.
-  for(let i=0;i<=total;i++){
-    const progress=i/total,ang=2*Math.PI*turns*progress+theta;
-    const z=h-(h-groundClearance)*progress;
-    const pitch=-Math.atan2(z-target,Math.max(1,radius))*180/Math.PI;
-    const lat=center[0]+(radius/111320)*Math.sin(ang);
-    const lng=center[1]+(radius/(111320*Math.cos(center[0]*Math.PI/180)))*Math.cos(ang);
-    allRoute.push([lat,lng]);
-    routeHeights.push(Math.max(2,z));
-    routePitches.push(Math.max(-80,Math.min(30,pitch)));
+  const turns=objectRounds,photosPerTurn=36;
+  // Tiga orbit berbentuk lingkaran datar yang ditumpuk pada ketinggian berbeda.
+  // Dalam satu putaran, radius dan altitude tetap; perpindahan tinggi hanya
+  // dilakukan di antara lingkaran, bukan spiral selama mengorbit.
+  const levels=objectOrbitLevels();
+  for(let ring=0;ring<turns;ring++){
+    const level=levels[ring];
+    for(let j=0;j<=photosPerTurn;j++){
+      const ang=2*Math.PI*j/photosPerTurn+theta;
+      const lat=center[0]+(radius/111320)*Math.sin(ang);
+      const lng=center[1]+(radius/(111320*Math.cos(center[0]*Math.PI/180)))*Math.cos(ang);
+      const point=[lat,lng];
+      if(ring>0&&j===0){
+        // Sambungkan lingkaran sebelumnya ke lingkaran berikutnya pada sisi yang sama.
+        const previous=allRoute[allRoute.length-1];
+        const steps=Math.max(2,Math.ceil(Math.abs(level.z-levels[ring-1].z)/5));
+        for(let k=1;k<steps;k++){
+          const t=k/steps;
+          allRoute.push([previous[0]+(point[0]-previous[0])*t,previous[1]+(point[1]-previous[1])*t]);
+          routeHeights.push(levels[ring-1].z+(level.z-levels[ring-1].z)*t);
+          routePitches.push(levels[ring-1].pitch+(level.pitch-levels[ring-1].pitch)*t);
+        }
+      }
+      allRoute.push(point);
+      routeHeights.push(level.z);
+      routePitches.push(level.pitch);
+    }
   }
  }else{
   const obliquePitch=type==='3da'?-(90-areaCameraAngle):n('pitch',-90);
@@ -484,7 +498,7 @@ function buildRoute(){
  $('mPoints').textContent=route.length;$('mTime').textContent=Math.ceil(secs/60)+' mnt';
  $('mBattery').textContent=Math.max(1,Math.ceil(secs/(selectedProfile().flight*60*.70)))+'×';
  map.fitBounds(L.latLngBounds(route).pad(.2));
- const mode=type==='3do'?'3D Objek · orbit 3 tingkat':type==='3da'?'3D Area · grid silang':'Peta 2D';
+ const mode=type==='3do'?'3D Objek · 3 lingkaran bertingkat':type==='3da'?'3D Area · grid silang':'Peta 2D';
  status(mode+' dibuat: '+route.length+' waypoint · rotasi '+Math.round(theta*180/Math.PI)+'°.');
 }
 function drawRoute(){routeLayer.clearLayers();L.polyline(route,{color:'#299f91',weight:4}).addTo(routeLayer);route.forEach((p,i)=>{let marker=L.marker(p,{icon:L.divIcon({className:'',html:'<div class="wpt" style="min-width:25px;height:25px;border:2px solid white;border-radius:50%;background:#ed7054;color:white;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 5px #3338">'+(i+1)+'</div>',iconSize:[25,25],iconAnchor:[12,12]}),draggable:true}).bindTooltip('Waypoint '+(i+1)).addTo(routeLayer);marker.on('dragend',e=>{let q=e.target.getLatLng();route[i]=[q.lat,q.lng];drawRoute();calcStats()})})}
