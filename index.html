@@ -134,7 +134,7 @@ label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}input,se
 </div>
 
 <div id="presetSection"><h2>Preset</h2><div class="row3"><button class="preset" data-preset="fast"><b>Cepat</b><span>100 m · 75/65</span></button><button class="preset selected" data-preset="standard"><b>Standar</b><span>80 m · 80/70</span></button><button class="preset" data-preset="detail"><b>Detail</b><span>50 m · 85/75</span></button></div></div>
-<div class="card"><div class="row"><div><label>Ketinggian</label><input id="alt" type="number" value="80"></div><div><label>GSD (cm/px)</label><input id="gsd" value="2.78" readonly></div></div>
+<div class="card" id="flightParamsCard"><div class="row"><div><label>Ketinggian</label><input id="alt" type="number" value="80"></div><div><label>GSD (cm/px)</label><input id="gsd" value="2.78" readonly></div></div>
 <div class="row"><div><label>Kecepatan (m/s)</label><input id="speed" type="number" value="8"></div><div><label>Jarak antar jalur (m)</label><input id="spacing" type="number" value="20"></div></div>
 <div class="row"><div><label>Overlap depan (%)</label><input id="front" type="number" value="80"></div><div><label>Overlap samping (%)</label><input id="side" type="number" value="70"></div></div>
 <div class="row"><div><label>Interval foto (detik)</label><input id="interval" type="number" value="2"></div><div><label>Sudut kamera</label><input id="pitch" type="number" value="-90"></div></div></div>
@@ -270,8 +270,9 @@ function objectOrbitLevels(){
 function update3DModePanels(){
  $('area3dPanel').style.display=type==='3da'?'block':'none';
  $('object3dPanel').style.display=type==='3do'?'block':'none';
- $('presetSection').style.display=(type==='2d'||type==='3da')?'block':'none';
+ $('presetSection').style.display=(type==='2d'||type==='3da')?'block':'none'; $('flightParamsCard').style.display=type==='3do'?'none':'block';
  if(type==='3da'){
+  $('pitch').value=String(-(90-areaCameraAngle)); $('gimbal').value=String(-(90-areaCameraAngle));
   $('area3dDescription').textContent='Kamera miring '+areaCameraAngle+'° dari horizon (gimbal '+(-(90-areaCameraAngle))+'°). '+(areaCross?'Dua jalur bersilangan, ditambah lintasan tegak lurus untuk ortomosaik.':'Satu pola jalur miring untuk misi lebih cepat.');
  }
  if(type==='3do')renderObjectOrbitSummary();
@@ -290,6 +291,7 @@ function renderObjectOrbitSummary(){
 $('areaAngleChoices').onclick=e=>{
  const b=e.target.closest('button[data-angle]');if(!b)return;
  areaCameraAngle=Number(b.dataset.angle);
+ $('pitch').value=String(-(90-areaCameraAngle)); $('gimbal').value=String(-(90-areaCameraAngle));
  $('areaAngleChoices').querySelectorAll('button').forEach(x=>x.classList.toggle('selected',x===b));
  update3DModePanels();if(step===3&&areaPts.length>=3)buildRoute();
 };
