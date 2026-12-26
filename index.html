@@ -143,7 +143,7 @@ label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}input,se
 <section class="panel" id="s3"><h1>Pola terbang</h1>
 <h3>Jenis jalur</h3><div class="choice" id="pathType"><button class="selected" data-v="full">Full<br><span class="small">Titik foto</span></button><button data-v="turn">Turn Only<br><span class="small">Titik belok</span></button></div>
 <div class="card"><div class="toggle"><div><b>Double Grid</b><div class="small">Jalur silang untuk model 3D</div></div><input id="doubleGrid" type="checkbox" onchange="window.litoMapDoubleGrid(this.checked)"></div><div class="toggle"><div><b>Terrain Following</b><div class="small">Ketinggian mengikuti kontur tanah (perlu data elevasi)</div></div><input id="terrain" type="checkbox"></div></div>
-<div class="rotatebox"><div class="rotatehead"><span>↻ Rotasi jalur terbang</span><b id="rotateValue">0°</b></div><input id="rotateAngle" type="range" min="0" max="359" step="1" value="0" aria-label="Rotasi jalur terbang" oninput="window.litoMapRotation(this.value)"><div class="rotatefoot"><span>0°</span><span>Geser untuk memutar grid</span><span>359°</span></div><div class="small" id="rotationHint" aria-live="polite">Sudut aktif: 0°</div><div class="buttons"><button type="button" class="secondary" id="rotateMinus">−15°</button><button type="button" class="secondary" id="rotatePlus">+15°</button><button type="button" class="secondary" id="rotateReset">Reset</button></div></div><div class="card"><h3 style="margin-top:0">Pengaturan lanjutan</h3><div class="row"><div><label>Arah terbang (°)</label><input id="heading" type="number" value="0" min="0" max="359"></div><div><label>Gimbal pitch (°)</label><input id="gimbal" type="number" value="-90"></div></div><div class="row"><div><label>Sinyal hilang</label><select id="lost"><option value="goBack">RTH</option><option value="hover">Hover</option></select></div><div><label>Setelah selesai</label><select id="finishAction"><option value="goHome">RTH</option><option value="noAction">Hover</option><option value="land">Mendarat</option></select></div></div></div>
+<div class="rotatebox"><div class="rotatehead"><span>↻ Rotasi jalur terbang</span><b id="rotateValue">0°</b></div><input id="rotateAngle" type="range" min="0" max="359" step="1" value="0" aria-label="Rotasi jalur terbang" ><div class="rotatefoot"><span>0°</span><span>Geser untuk memutar grid</span><span>359°</span></div><div class="small" id="rotationHint" aria-live="polite">Sudut aktif: 0°</div><div class="buttons"><button type="button" class="secondary" id="rotateMinus">−15°</button><button type="button" class="secondary" id="rotatePlus">+15°</button><button type="button" class="secondary" id="rotateReset">Reset</button></div></div><div class="card"><h3 style="margin-top:0">Pengaturan lanjutan</h3><div class="row"><div><label>Arah terbang (°)</label><input id="heading" type="number" value="0" min="0" max="359"></div><div><label>Gimbal pitch (°)</label><input id="gimbal" type="number" value="-90"></div></div><div class="row"><div><label>Sinyal hilang</label><select id="lost"><option value="goBack">RTH</option><option value="hover">Hover</option></select></div><div><label>Setelah selesai</label><select id="finishAction"><option value="goHome">RTH</option><option value="noAction">Hover</option><option value="land">Mendarat</option></select></div></div></div>
 <div class="buttons"><button class="teal" id="makeRoute">Buat / perbarui rute</button></div>
 </section>
 <section class="panel" id="s4"><h1>Periksa misi</h1><div class="summary"><div>Luas area<b id="rArea">—</b></div><div>Waypoint<b id="rPoints">—</b></div><div>Panjang rute<b id="rLength">—</b></div><div>Durasi estimasi<b id="rDuration">—</b></div><div>Estimasi foto<b id="rPhotos">—</b></div><div>Baterai<b id="rBattery">—</b></div></div>
@@ -347,13 +347,19 @@ const cameraProfiles={
 };
 function selectedProfile(){let key=$('drone').value;if(key==='custom')return{name:'Drone manual',sensor:n('sensorW',9.6),focal:n('focal',6.7),width:n('imageW',8064),mp:0,flight:n('flightMins',23),enum:0,kind:'Manual · perlu verifikasi',note:'Parameter diisi pengguna; pastikan sensor, focal length aktual dan resolusi foto sesuai kamera.'};return cameraProfiles[key]||cameraProfiles['lito-x1']}
 function calcObjectGsd(){
- const p=selectedProfile();
- const distance=n('objectDistance',67);
- // GSD dihitung dari jarak kamera ke objek, bukan tinggi objek.
- const gsd=distance*p.sensor/(p.focal*p.width)*100;
  const el=$('objectGsdValue');
- if(el)el.textContent=gsd.toFixed(2)+' cm/px';
- return gsd;
+ try{
+   const p=selectedProfile();
+   const distance=n('objectDistance',67);
+   const gsd=distance*Number(p.sensor)/(Number(p.focal)*Number(p.width))*100;
+   if(!Number.isFinite(gsd)||gsd<=0)throw new Error('Parameter kamera belum valid');
+   if(el)el.textContent=gsd.toFixed(2)+' cm/px';
+   return gsd;
+ }catch(err){
+   if(el)el.textContent='— cm/px';
+   console.warn('GSD 3D Objek:',err);
+   return null;
+ }
 }
 $('objectDistance').addEventListener('input',calcObjectGsd);
 $('drone').addEventListener('change',calcObjectGsd);
@@ -375,6 +381,10 @@ function applyRotation(value,refresh=true,source='heading'){
  else if(refresh)status('Rotasi disetel ke '+a+'°. Rute akan dihitung saat area siap.');
 }
 window.litoMapRotation=value=>applyRotation(value,true,'slider');
+const rotationSlider=$('rotateAngle');
+if(rotationSlider){
+  rotationSlider.addEventListener('input',e=>applyRotation(e.target.value,true,'slider'));
+}
 window.litoMapDoubleGrid=checked=>{ $('doubleGrid').checked=!!checked;if(step===3&&areaPts.length>=3)buildRoute();status(checked?'Double Grid aktif. Rute silang dihitung ulang.':'Double Grid nonaktif. Rute tunggal dihitung ulang.');};
 $('rotateAngle').addEventListener('input',e=>applyRotation(e.target.value,true,'slider'));
 $('rotateAngle').addEventListener('change',e=>applyRotation(e.target.value,true,'slider'));
