@@ -194,7 +194,7 @@ try{
 }
 download(`LitoMap_${exportNo}.kmz`,blob);
 }catch(e){$('status').textContent='Ekspor KMZ gagal: '+(e&&e.message?e.message:String(e));}};
-function setStep(s){step=Math.max(1,Math.min(4,s));for(let i=1;i<=4;i++){$('s'+i).classList.toggle('active',i===step);$('p'+i).className=i<step?'done':i===step?'active':''}$('stepLabel').textContent='LANGKAH '+step+'/4';$('back').disabled=step===1;$('next').textContent=step===4?'Selesai':'Lanjut';$('bottomCaption').textContent='Misi dibuat dari '+areaPts.length+' titik sudut.';if(step===3&&areaPts.length>=3)buildRoute();if(step===4)refreshReview();setTimeout(()=>map.invalidateSize(),100)}
+function setStep(s){step=Math.max(1,Math.min(4,s));for(let i=1;i<=4;i++){$('s'+i).classList.toggle('active',i===step);$('p'+i).className=i<step?'done':i===step?'active':''}$('stepLabel').textContent='LANGKAH '+step+'/4';$('back').disabled=step===1;$('next').textContent=step===4?'Selesai':'Lanjut';$('bottomCaption').textContent='Misi dibuat dari '+areaPts.length+' titik sudut.';if(areaPts.length>=3)buildRoute(false);if(step===4)refreshReview();setTimeout(()=>map.invalidateSize(),100)}
 $('back').onclick=()=>setStep(step-1);$('next').onclick=()=>{if(step===1&&areaPts.length<3){status('Tentukan area minimal 3 titik terlebih dahulu.');return}if(step===3&&route.length<2)buildRoute();if(step<4)setStep(step+1);else status('Periksa checklist, lalu ekspor misi.');};
 let areaPolygon=null,vertexMarkers=[];
 let polygonDrag=null;
@@ -252,9 +252,9 @@ function areaSize(){let lat0=areaPts.reduce((s,p)=>s+p[0],0)/areaPts.length*Math
 $('draw').onclick=$('mapDraw').onclick=()=>{drawing=true;status('Ketuk peta untuk menambah sudut batas.')};
 $('finish').onclick=()=>{drawing=false;if(areaPts.length<3)status('Area membutuhkan minimal 3 titik.');else{renderArea();map.fitBounds(L.latLngBounds(areaPts));status('Area tersimpan. Lanjut ke pengaturan pola terbang.')}};
 $('undo').onclick=()=>{areaPts.pop();renderArea();clearRoute()};$('clear').onclick=()=>{areaPts=[];renderArea();clearRoute();status('Area dihapus.')};
-map.on('click',e=>{let p=[e.latlng.lat,e.latlng.lng];if(drawing){areaPts.push(p);renderArea();if(step===3&&areaPts.length>=3)buildRoute()}});
+map.on('click',e=>{let p=[e.latlng.lat,e.latlng.lng];if(drawing){areaPts.push(p);renderArea();if(areaPts.length>=3)buildRoute(false)}});
 function clearRoute(){route=[];routeHeights=[];routePitches=[];routeLayer.clearLayers();$('mPoints').textContent='0';$('mTime').textContent='—';$('mBattery').textContent='—'}
-$('missionType').onclick=e=>{let b=e.target.closest('button[data-v]');if(!b)return;type=b.dataset.v;document.querySelectorAll('#missionType button').forEach(x=>x.classList.toggle('selected',x===b));status(type==='2d'?'Mode Peta 2D dipilih.':type==='3da'?'Mode 3D Area: dua lintasan silang dengan sudut kamera miring akan dibuat.':'Mode 3D Objek: drone mengorbit dalam 3 lingkaran datar pada ketinggian berbeda; radius tetap dan tidak berbentuk spiral.');update3DModePanels();if(step===3&&areaPts.length>=3)buildRoute()};
+$('missionType').onclick=e=>{let b=e.target.closest('button[data-v]');if(!b)return;type=b.dataset.v;document.querySelectorAll('#missionType button').forEach(x=>x.classList.toggle('selected',x===b));status(type==='2d'?'Mode Peta 2D dipilih.':type==='3da'?'Mode 3D Area: dua lintasan silang dengan sudut kamera miring akan dibuat.':'Mode 3D Objek: drone mengorbit dalam 3 lingkaran datar pada ketinggian berbeda; radius tetap dan tidak berbentuk spiral.');update3DModePanels();if(areaPts.length>=3)buildRoute(false)};
 
 let areaCameraAngle=60, areaCross=true, objectRounds=3;
 function objectOrbitLevels(){
@@ -297,7 +297,7 @@ $('areaAngleChoices').onclick=e=>{
  $('pitch').value=String(-(90-areaCameraAngle));
  $('gimbal').value=String(-(90-areaCameraAngle));
  $('areaAngleChoices').querySelectorAll('button').forEach(x=>x.classList.toggle('selected',x===b));
- update3DModePanels();if(step===3&&areaPts.length>=3)buildRoute();
+ update3DModePanels();if(areaPts.length>=3)buildRoute(false);
 };
 $('gimbal').addEventListener('change',()=>{
  if(type==='3da'){
@@ -309,20 +309,23 @@ $('areaCrossChoices').onclick=e=>{
  const b=e.target.closest('button[data-cross]');if(!b)return;
  areaCross=b.dataset.cross==='yes';
  $('areaCrossChoices').querySelectorAll('button').forEach(x=>x.classList.toggle('selected',x===b));
- update3DModePanels();if(step===3&&areaPts.length>=3)buildRoute();
+ update3DModePanels();if(areaPts.length>=3)buildRoute(false);
 };
 $('objectRoundChoices').onclick=e=>{
  const b=e.target.closest('button[data-rounds]');if(!b)return;
  objectRounds=Number(b.dataset.rounds);
  $('objectRoundChoices').querySelectorAll('button').forEach(x=>x.classList.toggle('selected',x===b));
- update3DModePanels();if(step===3&&areaPts.length>=3)buildRoute();
+ update3DModePanels();if(areaPts.length>=3)buildRoute(false);
 };
-['objectHeight','objectDistance'].forEach(id=>$(id).addEventListener('input',()=>{
- renderObjectOrbitSummary();if(step===3&&areaPts.length>=3)buildRoute();
-}));
+['objectHeight','objectDistance'].forEach(id=>{
+ const el=$(id);
+ const refresh=()=>{renderObjectOrbitSummary();if(areaPts.length>=3)buildRoute(false);};
+ el.addEventListener('input',refresh);
+ el.addEventListener('change',refresh);
+});
 
-$('pathType').onclick=e=>{let b=e.target.closest('button[data-v]');if(!b)return;pathType=b.dataset.v;document.querySelectorAll('#pathType button').forEach(x=>x.classList.toggle('selected',x===b));if(step===3&&areaPts.length>=3)buildRoute()};
-document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-preset]').forEach(x=>x.classList.toggle('selected',x===b));let v=b.dataset.preset,vals=v==='fast'?[100,75,65]:v==='detail'?[50,85,75]:[80,80,70];$('alt').value=vals[0];$('front').value=vals[1];$('side').value=vals[2];$('spacing').value=v==='fast'?30:v==='detail'?12:20;calcGsd();if(step===3&&areaPts.length>=3)buildRoute()});
+$('pathType').onclick=e=>{let b=e.target.closest('button[data-v]');if(!b)return;pathType=b.dataset.v;document.querySelectorAll('#pathType button').forEach(x=>x.classList.toggle('selected',x===b));if(areaPts.length>=3)buildRoute(false)};
+document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-preset]').forEach(x=>x.classList.toggle('selected',x===b));let v=b.dataset.preset,vals=v==='fast'?[100,75,65]:v==='detail'?[50,85,75]:[80,80,70];$('alt').value=vals[0];$('front').value=vals[1];$('side').value=vals[2];$('spacing').value=v==='fast'?30:v==='detail'?12:20;calcGsd();if(areaPts.length>=3)buildRoute(false)});
 let djiTemplateMeta={droneEnumValue:'68',droneSubEnumValue:'0',payloadXml:'',fileName:'Referensi DroneNation yang diberikan pengguna',source:'user-drone-nation-reference'};
 const cameraProfiles={
 'lito-x1':{name:'DJI Lito X1',sensor:9.6,focal:6.7,width:8064,mp:48,flight:23,enum:null,kind:'DJI Fly Waypoint · template KMZ diperlukan',note:'Waypoint Flight didukung DJI Fly pada Lito X1. Untuk KMZ pihak ketiga, gunakan template misi DJI Fly dari unit Anda; kode drone/payload tidak ditebak.'},
@@ -378,7 +381,12 @@ function calcGsd(){let p=selectedProfile(),alt=n('alt',80),gsd=alt*p.sensor/(p.f
 $('drone').addEventListener('change',()=>{$('customCamera').style.display=$('drone').value==='custom'?'block':'none';if($('drone').value==='lito-x1'){$('pitch').value=-90}calcGsd()});
 ['sensorW','focal','imageW','flightMins'].forEach(id=>$(id).addEventListener('change',calcGsd));
 
-['alt','front','side','speed','spacing','interval'].forEach(id=>$(id).addEventListener('change',()=>{calcGsd();if(step===3&&areaPts.length>=3)buildRoute()}));calcGsd();
+['alt','front','side','speed','spacing','interval'].forEach(id=>{
+ const el=$(id);
+ const refresh=()=>{calcGsd();if(areaPts.length>=3)buildRoute(false);};
+ el.addEventListener('input',refresh);
+ el.addEventListener('change',refresh);
+});calcGsd();
 function xy(p,o){let R=6378137;return [(p[1]-o[1])*Math.PI/180*R*Math.cos(o[0]*Math.PI/180),(p[0]-o[0])*Math.PI/180*R]}
 function ll(p,o){let R=6378137;return [o[0]+p[1]/R*180/Math.PI,o[1]+p[0]/(R*Math.cos(o[0]*Math.PI/180))*180/Math.PI]}
 function applyRotation(value,refresh=true,source='heading'){
@@ -386,7 +394,7 @@ function applyRotation(value,refresh=true,source='heading'){
  if(source!=='slider')$('rotateAngle').value=String(a);
  if(source!=='heading')$('heading').value=String(a);
  $('rotateValue').textContent=a+'°';$('rotationHint').textContent='Sudut aktif: '+a+'°';
- if(refresh&&step===3&&areaPts.length>=3){buildRoute();status('Rotasi '+a+'° diterapkan; '+route.length+' waypoint dihitung ulang.');}
+ if(refresh&&areaPts.length>=3){buildRoute(false);status('Rotasi '+a+'° diterapkan langsung; '+route.length+' waypoint dihitung ulang.');}
  else if(refresh)status('Rotasi disetel ke '+a+'°. Rute akan dihitung saat area siap.');
 }
 window.litoMapRotation=value=>applyRotation(value,true,'slider');
@@ -394,7 +402,7 @@ const rotationSlider=$('rotateAngle');
 if(rotationSlider){
   rotationSlider.addEventListener('input',e=>applyRotation(e.target.value,true,'slider'));
 }
-window.litoMapDoubleGrid=checked=>{ $('doubleGrid').checked=!!checked;if(step===3&&areaPts.length>=3)buildRoute();status(checked?'Double Grid aktif. Rute silang dihitung ulang.':'Double Grid nonaktif. Rute tunggal dihitung ulang.');};
+window.litoMapDoubleGrid=checked=>{ $('doubleGrid').checked=!!checked;if(areaPts.length>=3)buildRoute(false);status(checked?'Double Grid aktif. Rute silang dihitung ulang.':'Double Grid nonaktif. Rute tunggal dihitung ulang.');};
 $('rotateAngle').addEventListener('input',e=>applyRotation(e.target.value,true,'slider'));
 $('rotateAngle').addEventListener('change',e=>applyRotation(e.target.value,true,'slider'));
 $('heading').addEventListener('input',e=>applyRotation(e.target.value,true,'heading'));
@@ -402,7 +410,7 @@ $('heading').addEventListener('change',e=>applyRotation(e.target.value,true,'hea
 $('rotateMinus').onclick=()=>applyRotation(n('heading',0)-15,true);
 $('rotatePlus').onclick=()=>applyRotation(n('heading',0)+15,true);
 $('rotateReset').onclick=()=>applyRotation(0,true);
-function buildRoute(){
+function buildRoute(fitMap=true){
  if(areaPts.length<3){status('Gambar atau impor area minimal 3 titik.');return}
  clearRoute();routeHeights=[];routePitches=[];
  const angle=Number($('rotateAngle').value);
@@ -497,7 +505,7 @@ function buildRoute(){
  missionStats={length,secs,photos:pathType==='full'?route.length:0};
  $('mPoints').textContent=route.length;$('mTime').textContent=Math.ceil(secs/60)+' mnt';
  $('mBattery').textContent=Math.max(1,Math.ceil(secs/(selectedProfile().flight*60*.70)))+'×';
- map.fitBounds(L.latLngBounds(route).pad(.2));
+ if(fitMap)map.fitBounds(L.latLngBounds(route).pad(.2));
  const mode=type==='3do'?'3D Objek · 3 lingkaran bertingkat':type==='3da'?'3D Area · grid silang':'Peta 2D';
  status(mode+' dibuat: '+route.length+' waypoint · rotasi '+Math.round(theta*180/Math.PI)+'°.');
 }
