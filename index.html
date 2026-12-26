@@ -308,19 +308,6 @@ $('objectRoundChoices').onclick=e=>{
  $('objectRoundChoices').querySelectorAll('button').forEach(x=>x.classList.toggle('selected',x===b));
  update3DModePanels();if(step===3&&areaPts.length>=3)buildRoute();
 };
-function calcObjectGsd(){
- const p=selectedProfile();
- const distance=n('objectDistance',67);
- // GSD dihitung dari jarak kamera ke objek, bukan tinggi objek.
- const gsd=distance*p.sensor/(p.focal*p.width)*100;
- const el=$('objectGsdValue');
- if(el)el.textContent=gsd.toFixed(2)+' cm/px';
- return gsd;
-}
-$('objectDistance').addEventListener('input',calcObjectGsd);
-$('drone').addEventListener('change',calcObjectGsd);
-['sensorW','focal','imageW'].forEach(id=>$(id).addEventListener('change',calcObjectGsd));
-calcObjectGsd();
 ['objectHeight','objectDistance'].forEach(id=>$(id).addEventListener('input',()=>{
  renderObjectOrbitSummary();if(step===3&&areaPts.length>=3)buildRoute();
 }));
@@ -359,6 +346,19 @@ const cameraProfiles={
 'parrot-anafi-ai':{name:'Parrot ANAFI Ai',sensor:6.4,focal:4.5,width:8000,mp:48,flight:25,enum:0,kind:'Non-DJI · ekspor KML saja',note:'Profil 48 MP; gunakan format misi yang didukung ekosistem Parrot.'}
 };
 function selectedProfile(){let key=$('drone').value;if(key==='custom')return{name:'Drone manual',sensor:n('sensorW',9.6),focal:n('focal',6.7),width:n('imageW',8064),mp:0,flight:n('flightMins',23),enum:0,kind:'Manual · perlu verifikasi',note:'Parameter diisi pengguna; pastikan sensor, focal length aktual dan resolusi foto sesuai kamera.'};return cameraProfiles[key]||cameraProfiles['lito-x1']}
+function calcObjectGsd(){
+ const p=selectedProfile();
+ const distance=n('objectDistance',67);
+ // GSD dihitung dari jarak kamera ke objek, bukan tinggi objek.
+ const gsd=distance*p.sensor/(p.focal*p.width)*100;
+ const el=$('objectGsdValue');
+ if(el)el.textContent=gsd.toFixed(2)+' cm/px';
+ return gsd;
+}
+$('objectDistance').addEventListener('input',calcObjectGsd);
+$('drone').addEventListener('change',calcObjectGsd);
+['sensorW','focal','imageW'].forEach(id=>$(id).addEventListener('change',calcObjectGsd));
+calcObjectGsd();
 function calcGsd(){let p=selectedProfile(),alt=n('alt',80),gsd=alt*p.sensor/(p.focal*p.width)*100;$('gsd').value=gsd.toFixed(2);$('mGsd').textContent=gsd.toFixed(2)+' cm';$('droneInfo').textContent=p.name+' · '+p.kind+'. '+p.note;if($('compatNote'))$('compatNote').textContent=p.name+': '+p.kind+'. KML dapat dipakai sebagai referensi jalur. Eksekusi waypoint otomatis hanya boleh dilakukan jika aplikasi/firmware drone secara resmi mendukung format dan misi tersebut.'}
 $('drone').addEventListener('change',()=>{$('customCamera').style.display=$('drone').value==='custom'?'block':'none';if($('drone').value==='lito-x1'){$('pitch').value=-90}calcGsd()});
 ['sensorW','focal','imageW','flightMins'].forEach(id=>$(id).addEventListener('change',calcGsd));
