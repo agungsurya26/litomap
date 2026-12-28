@@ -22,7 +22,7 @@ label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}input,se
 #status{padding:10px;background:#edf4f1;border-radius:10px;font-size:12px;color:#2c7066;margin:10px 0}
 @media(max-width:800px){main{display:flex;flex-direction:column;height:auto} .mapbox{order:0;position:sticky;top:0;z-index:500;align-self:stretch;width:100%;height:42vh;min-height:320px;flex:0 0 42vh;background:var(--paper)}#map{min-height:320px;position:relative}aside{order:1;overflow:visible;padding:14px 16px 125px;border:0}.bottom{gap:8px}.metrics{margin-top:-2px}.metric{padding:2px 6px}.metric b{font-size:16px}.metric small{font-size:8px}h1{font-size:25px}}
 
-/* LitoMap v3.28: native file picker for iOS Safari + desktop drag/drop */
+/* LitoMap v3.29: native file picker for iOS Safari + desktop drag/drop */
 .file-picker{
  position:relative!important;display:inline-flex!important;align-items:center;justify-content:center;
  min-height:46px;padding:12px 18px!important;border-radius:14px!important;
@@ -75,7 +75,7 @@ label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}input,se
 #objectOrbitSummary .orbit-line span{color:var(--muted);text-align:right;font-size:12px}
 
  #flightParamsCard[hidden]{display:none!important}\n</style></head><body>
-<header><div><div class="brand">Lito<span>Map</span></div><div class="sub">MISSION PLANNER</div></div><div style="font-size:11px;opacity:.8">v3.28</div></header>
+<header><div><div class="brand">Lito<span>Map</span></div><div class="sub">MISSION PLANNER</div></div><div style="font-size:11px;opacity:.8">v3.29</div></header>
 <main>
 <aside>
 <div class="metrics"><div class="metric"><small>GSD</small><b id="mGsd">—</b></div><div class="metric"><small>TITIK</small><b id="mPoints">0</b></div><div class="metric"><small>DURASI</small><b id="mTime">—</b></div><div class="metric"><small>BATERAI</small><b id="mBattery">—</b></div></div>
@@ -98,7 +98,7 @@ label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}input,se
 <optgroup label="Non-DJI / umum"><option value="autel-evo2-pro">Autel EVO II Pro · 20 MP · 1″</option><option value="parrot-anafi-ai">Parrot ANAFI Ai · 48 MP · 1/2″</option><option value="custom">Drone lain · isi spesifikasi kamera sendiri</option></optgroup>
 </select>
 <div class="small" id="droneInfo" style="margin-top:8px;padding:10px;background:#edf4f1;border-radius:10px">DJI Lito X1 dipilih. Waypoint Flight didukung DJI Fly pada Lito X1; ekspor pihak ketiga perlu dicocokkan dengan file misi contoh dari DJI Fly.</div>
-<div class="card"><b>Template misi DJI Fly (wajib untuk Lito X1)</b><p class="small">Pada HP yang menjalankan DJI Fly + RC-N3, buat misi Waypoint contoh (2 titik), simpan, ekspor/salin KMZ-nya ke komputer, lalu pilih file tersebut di sini. LitoMap akan membaca identitas drone/payload dari template agar tidak menebak kode model.</p><div class="buttons"><label class="file-picker" for="djiTemplateFile">Pilih KMZ contoh DJI Fly<input type="file" id="djiTemplateFile" accept=".kmz,application/vnd.google-earth.kmz"></label></div><div class="small" id="templateStatus">Referensi DroneNation yang Anda kirim sudah dimuat (droneEnumValue 68, subEnum 0). Anda tetap dapat memuat template DJI Fly unit sendiri bila tersedia.</div></div>
+<div class="card"><b>Template misi DJI Fly (wajib untuk Lito X1)</b><p class="small">Pada HP yang menjalankan DJI Fly + RC-N3, buat misi Waypoint contoh (2 titik), simpan, ekspor/salin KMZ-nya ke komputer, lalu pilih file tersebut di sini. LitoMap akan membaca identitas drone/payload dari template agar tidak menebak kode model.</p><div class="buttons"><label class="file-picker" for="djiTemplateFile">Pilih KMZ contoh DJI Fly<input type="file" id="djiTemplateFile" accept=".kmz,application/vnd.google-earth.kmz"></label></div><div class="small" id="templateStatus">Template DJI Fly unit dapat dimuat di sini untuk mencocokkan identitas drone dan payload.</div></div>
 <div id="customCamera" class="card" style="display:none"><b>Spesifikasi kamera manual</b><div class="row"><div><label>Lebar sensor (mm)</label><input id="sensorW" type="number" value="9.6" step=".01"></div><div><label>Focal length aktual (mm)</label><input id="focal" type="number" value="6.7" step=".01"></div></div><div class="row"><div><label>Lebar foto (pixel)</label><input id="imageW" type="number" value="8064"></div><div><label>Waktu terbang tipikal (menit)</label><input id="flightMins" type="number" value="23"></div></div></div>
 <label>Jenis pemetaan</label><div class="choice" id="missionType"><button class="selected" data-v="2d">Peta 2D<br><span class="small">Ortomosaik</span></button><button data-v="3da">3D Area<br><span class="small">Kamera miring</span></button><button data-v="3do">3D Objek<br><span class="small">Memutari objek</span></button></div>
 
@@ -150,9 +150,9 @@ label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}input,se
 <h2>Checklist sebelum terbang</h2><div class="card"><label><input type="checkbox" class="check"> Ruang udara dan izin penerbangan sudah diperiksa</label><label><input type="checkbox" class="check"> Cuaca dan angin aman</label><label><input type="checkbox" class="check"> Baterai, RTH, kompas dan GNSS siap</label><label><input type="checkbox" class="check"> Obstacle, kabel, pohon dan orang sudah diperiksa</label><label><input type="checkbox" class="check"> Misi sudah diverifikasi di aplikasi DJI yang kompatibel</label></div>
 <div class="buttons"><button type="button" class="teal" id="exportKmz" onclick="return window.litoExportNow(event)">EKSPOR KMZ / WPML</button></div>
 <div class="buttons"><button class="secondary" id="exportJson">Simpan ringkasan JSON</button></div>
-<p class="small">Lito X1: identitas drone memakai referensi KMZ DroneNation yang Anda kirim (68/0). Ekspor tersedia; bila punya template DJI Fly asli, muat untuk mengganti referensi. Gimbal -90° dibuat melalui action WPML. Periksa hasil di DJI Fly sebelum terbang.</p>
+<p class="small">Lito X1: gunakan template KMZ DJI Fly dari unit Anda untuk mencocokkan identitas drone dan payload. Gimbal dibuat melalui action WPML. Periksa hasil di DJI Fly sebelum terbang.</p>
 </section>
-<div id="status" role="status" aria-live="polite" style="overflow-wrap:anywhere;padding:12px;border-radius:12px;min-height:48px;">Referensi DroneNation Lito X1 termuat (droneEnumValue 68 / subEnum 0). Gambar area untuk memulai.</div>
+<div id="status" role="status" aria-live="polite" style="overflow-wrap:anywhere;padding:12px;border-radius:12px;min-height:48px;">LitoMap siap. Gambar area untuk memulai.</div>
 </aside>
 <section class="mapbox"><div id="map"></div><div id="gpsToast" role="status" aria-live="polite"></div><div class="maptools"><button id="mapDraw">＋ Batas</button><button class="secondary" id="mapRoute">Rute</button><button class="teal" id="locateMe">◎ Lokasi saya</button></div></section>
 </main>
@@ -438,18 +438,27 @@ function buildRoute(fitMap=true){
   const minV=Math.min(...projected.map(p=>p[1])),maxV=Math.max(...projected.map(p=>p[1]));
   let step=spacing,scan=[];
   if(type==='3da'){
-   // Untuk foto miring, jejak jalur diperluas di luar tapak area.
-   // Margin = tinggi / tan(sudut dari horizon): 80 m pada 45°, 46 m pada 60°.
+   // Geometri foto miring: sudut diukur dari horizon. Jejak melintang
+   // membesar saat kamera makin miring; jarak foto sepanjang jalur
+   // memakai komponen foreshortened agar overlap depan tetap konservatif.
    const angleRad=areaCameraAngle*Math.PI/180;
-   const margin=Math.min(250,Math.max(5,n('alt',80)/Math.max(.15,Math.tan(angleRad))));
+   const sinA=Math.max(.35,Math.sin(angleRad));
+   const altitude=Math.max(5,n('alt',80));
    const sideOverlap=Math.min(95,Math.max(0,n('side',70)))/100;
-   const obliqueFootprint=footprint*Math.sin(angleRad);
-   step=Math.max(4,Math.min(spacing,obliqueFootprint*(1-sideOverlap)));
-   // Cross-grid covers the expanded rectangular envelope around the drawn polygon,
-   // so edge buildings are also photographed from the oblique directions.
+   const frontOverlap=Math.min(95,Math.max(0,n('front',80)))/100;
+   const crossTrackFootprint=footprint/sinA;
+   const alongTrackFootprint=footprint*sinA;
+   step=Math.max(4,Math.min(spacing,crossTrackFootprint*(1-sideOverlap)));
+   // Offset kamera ke tanah mengikuti sudut dari horizon. Batasi ekspansi
+   // agar sudut 45° tidak menghasilkan jalur berlebihan di luar area.
+   const lookOffset=altitude/Math.max(.35,Math.tan(angleRad));
+   const margin=Math.min(altitude*.75,lookOffset*.55+alongTrackFootprint*.12);
+   const photoStep=Math.max(2,Math.min(n('speed',8)*Math.max(.5,n('interval',2)),alongTrackFootprint*(1-frontOverlap)));
    for(let y=minV-margin+step/2;y<=maxV+margin;y+=step){
     scan.push([minU-margin,y,maxU+margin,y]);
    }
+   // Gunakan jarak foto hasil geometri miring hanya pada pass oblique.
+   window.__litoObliquePhotoStep=photoStep;
   }else{
    for(let y=minV+step/2;y<=maxV;y+=step){
     const xs=[];
@@ -465,7 +474,7 @@ function buildRoute(fitMap=true){
    let a=[seg[0],seg[1]],b=[seg[2],seg[3]];if((index+passIndex)%2)[a,b]=[b,a];
    const A=toGeo(a,u,v),B=toGeo(b,u,v);
    appendPoint(A,pitch);
-   const leg=hav(A,B),count=pathType==='turn'?1:Math.max(1,Math.ceil(leg/photoStep));
+   const leg=hav(A,B),activePhotoStep=(type==='3da'&&Number.isFinite(window.__litoObliquePhotoStep))?window.__litoObliquePhotoStep:photoStep,count=pathType==='turn'?1:Math.max(1,Math.ceil(leg/activePhotoStep));
    for(let k=1;k<=count;k++){const t=k/count;appendPoint([A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t],pitch);}
   });
  }
@@ -528,7 +537,7 @@ function buildRoute(fitMap=true){
   if(type==='3do'){const center=L.latLng([areaPts.reduce((v,p)=>v+p[0],0)/areaPts.length,areaPts.reduce((v,p)=>v+p[1],0)/areaPts.length]);map.panTo(center,{animate:false});map.fitBounds(bounds,{padding:[24,24],maxZoom:19,animate:false});}
  }
  const mode=type==='3do'?'3D Objek · 3 lingkaran bertingkat':type==='3da'?'3D Area · grid silang diperluas mengikuti sudut kamera':'Peta 2D';
- status(mode+' dibuat: '+route.length+' waypoint · rotasi '+Math.round(theta*180/Math.PI)+'°.');
+ status(mode+' dibuat: '+route.length+' waypoint · rotasi '+Math.round(theta*180/Math.PI)+'°'+(type==='3da'?' · sudut kamera '+areaCameraAngle+'° dari horizon.':''));
 }
 function drawRoute(){routeLayer.clearLayers();L.polyline(route,{color:'#299f91',weight:4}).addTo(routeLayer);route.forEach((p,i)=>{let marker=L.marker(p,{icon:L.divIcon({className:'',html:'<div class="wpt" style="min-width:25px;height:25px;border:2px solid white;border-radius:50%;background:#ed7054;color:white;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 5px #3338">'+(i+1)+'</div>',iconSize:[25,25],iconAnchor:[12,12]}),draggable:true}).bindTooltip('Waypoint '+(i+1)).addTo(routeLayer);marker.on('dragend',e=>{let q=e.target.getLatLng();route[i]=[q.lat,q.lng];drawRoute();calcStats()})})}
 function calcStats(){missionStats.length=route.slice(1).reduce((s,p,i)=>s+hav(route[i],p),0);missionStats.secs=missionStats.length/Math.max(1,n('speed',8))+route.length*1.5;missionStats.photos=route.length}
