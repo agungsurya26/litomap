@@ -23,7 +23,7 @@ label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}input,se
 @media(min-width:801px) and (max-width:1100px){main{grid-template-columns:minmax(300px,34vw) minmax(0,1fr)}aside{padding:14px 14px 110px}.mapbox,#map{min-height:400px}}
 @media(max-width:800px){main{display:flex;flex-direction:column;height:auto} .mapbox{order:0;position:sticky;top:0;z-index:500;align-self:stretch;width:100%;height:42vh;min-height:320px;flex:0 0 42vh;background:var(--paper)}#map{min-height:320px;position:relative}aside{order:1;overflow:visible;padding:14px 16px 125px;border:0}.bottom{gap:8px;justify-content:stretch}.bottom .back{flex:0 0 30%;min-width:0}.bottom .next{flex:1;min-width:0}.metrics{margin-top:-2px}.metric{padding:2px 6px}.metric b{font-size:16px}.metric small{font-size:8px}h1{font-size:25px}}
 
-/* LitoMap v3.32: native file picker for iOS Safari + desktop drag/drop */
+/* LitoMap v3.33: native file picker for iOS Safari + desktop drag/drop */
 .file-picker{
  position:relative!important;display:inline-flex!important;align-items:center;justify-content:center;
  min-height:46px;padding:12px 18px!important;border-radius:14px!important;
@@ -76,7 +76,7 @@ label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}input,se
 #objectOrbitSummary .orbit-line span{color:var(--muted);text-align:right;font-size:12px}
 
  #flightParamsCard[hidden]{display:none!important}\n</style></head><body>
-<header><div><div class="brand">Lito<span>Map</span></div><div class="sub">MISSION PLANNER</div></div><div style="font-size:11px;opacity:.8">v3.32</div></header>
+<header><div><div class="brand">Lito<span>Map</span></div><div class="sub">MISSION PLANNER</div></div><div style="font-size:11px;opacity:.8">v3.33</div></header>
 <main>
 <aside>
 <div class="metrics"><div class="metric"><small>GSD</small><b id="mGsd">—</b></div><div class="metric"><small>TITIK</small><b id="mPoints">0</b></div><div class="metric"><small>DURASI</small><b id="mTime">—</b></div><div class="metric"><small>BATERAI</small><b id="mBattery">—</b></div></div>
@@ -456,13 +456,22 @@ function buildRoute(fitMap=true){
    const crossTrackFootprint=footprint/sinA;
    const alongTrackFootprint=footprint*sinA;
    step=Math.max(4,Math.min(spacing,crossTrackFootprint*(1-sideOverlap)));
-   // Offset kamera ke tanah mengikuti sudut dari horizon. Batasi ekspansi
-   // agar sudut 45° tidak menghasilkan jalur berlebihan di luar area.
-   const lookOffset=altitude/Math.max(.35,Math.tan(angleRad));
-   const margin=Math.min(altitude*.75,lookOffset*.55+alongTrackFootprint*.12);
+   // Jangan memperlebar seluruh bounding box berdasarkan look-offset.
+   // Itu membuat grid membengkak, terutama pada area kecil dan sudut 45°.
+   // Baris dipotong mengikuti poligon; hanya ujung lintasan diberi ekstensi
+   // kecil agar tepi area tetap terliput.
+   const edgeMargin=Math.min(6,Math.max(2,alongTrackFootprint*.08));
    const photoStep=Math.max(2,Math.min(n('speed',8)*Math.max(.5,n('interval',2)),alongTrackFootprint*(1-frontOverlap)));
-   for(let y=minV-margin+step/2;y<=maxV+margin;y+=step){
-    scan.push([minU-margin,y,maxU+margin,y]);
+   for(let y=minV+step/2;y<=maxV;y+=step){
+    const xs=[];
+    for(let i=0,j=projected.length-1;i<projected.length;j=i++){
+     const a=projected[j],b=projected[i];
+     if((a[1]<=y&&b[1]>y)||(b[1]<=y&&a[1]>y))xs.push(a[0]+(y-a[1])*(b[0]-a[0])/(b[1]-a[1]));
+    }
+    xs.sort((a,b)=>a-b);
+    for(let i=0;i+1<xs.length;i+=2){
+     if(xs[i+1]-xs[i]>.5)scan.push([xs[i]-edgeMargin,y,xs[i+1]+edgeMargin,y]);
+    }
    }
    // Gunakan jarak foto hasil geometri miring hanya pada pass oblique.
    window.__litoObliquePhotoStep=photoStep;
