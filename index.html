@@ -23,7 +23,7 @@ label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}input,se
 @media(min-width:801px) and (max-width:1100px){main{grid-template-columns:minmax(300px,34vw) minmax(0,1fr)}aside{padding:14px 14px 110px}.mapbox,#map{min-height:400px}}
 @media(max-width:800px){main{display:flex;flex-direction:column;height:auto} .mapbox{order:0;position:sticky;top:0;z-index:500;align-self:stretch;width:100%;height:42vh;min-height:320px;flex:0 0 42vh;background:var(--paper)}#map{min-height:320px;position:relative}aside{order:1;overflow:visible;padding:14px 16px 125px;border:0}.bottom{gap:8px;justify-content:stretch}.bottom .back{flex:0 0 30%;min-width:0}.bottom .next{flex:1;min-width:0}.metrics{margin-top:-2px}.metric{padding:2px 6px}.metric b{font-size:16px}.metric small{font-size:8px}h1{font-size:25px}}
 
-/* LitoMap v3.33: native file picker for iOS Safari + desktop drag/drop */
+/* LitoMap v3.34: native file picker for iOS Safari + desktop drag/drop */
 .file-picker{
  position:relative!important;display:inline-flex!important;align-items:center;justify-content:center;
  min-height:46px;padding:12px 18px!important;border-radius:14px!important;
@@ -76,7 +76,7 @@ label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}input,se
 #objectOrbitSummary .orbit-line span{color:var(--muted);text-align:right;font-size:12px}
 
  #flightParamsCard[hidden]{display:none!important}\n</style></head><body>
-<header><div><div class="brand">Lito<span>Map</span></div><div class="sub">MISSION PLANNER</div></div><div style="font-size:11px;opacity:.8">v3.33</div></header>
+<header><div><div class="brand">Lito<span>Map</span></div><div class="sub">MISSION PLANNER</div></div><div style="font-size:11px;opacity:.8">v3.34</div></header>
 <main>
 <aside>
 <div class="metrics"><div class="metric"><small>GSD</small><b id="mGsd">—</b></div><div class="metric"><small>TITIK</small><b id="mPoints">0</b></div><div class="metric"><small>DURASI</small><b id="mTime">—</b></div><div class="metric"><small>BATERAI</small><b id="mBattery">—</b></div></div>
@@ -275,10 +275,10 @@ function update3DModePanels(){
  $('object3dPanel').style.display=type==='3do'?'block':'none';
  $('presetSection').hidden=(type==='3do'); $('presetSection').style.display=type==='3do'?'none':'block'; $('flightParamsCard').hidden=(type==='3do'); $('flightParamsCard').style.display=type==='3do'?'none':'block';
  if(type==='3da'){
-  const selectedPitch=-(90-areaCameraAngle);
+  const selectedPitch=-areaCameraAngle;
   $('pitch').value=String(selectedPitch);
   $('gimbal').value=String(selectedPitch);
-  $('area3dDescription').textContent='Kamera miring '+areaCameraAngle+'° dari horizon (gimbal '+(-(90-areaCameraAngle))+'°). '+(areaCross?'Dua jalur bersilangan dengan kamera miring, ditambah lintasan tegak lurus (-90°) untuk ortomosaik.':'Dua jalur bersilangan dengan kamera miring; tanpa lintasan tegak lurus (-90°).');
+  $('area3dDescription').textContent='Kamera miring '+areaCameraAngle+'° dari horizon (gimbal '+(-areaCameraAngle)+'°). '+(areaCross?'Dua jalur bersilangan dengan kamera miring, ditambah lintasan tegak lurus (-90°) untuk ortomosaik.':'Dua jalur bersilangan dengan kamera miring; tanpa lintasan tegak lurus (-90°).');
  }
  if(type==='3do')renderObjectOrbitSummary();
 }
@@ -296,14 +296,14 @@ function renderObjectOrbitSummary(){
 $('areaAngleChoices').onclick=e=>{
  const b=e.target.closest('button[data-angle]');if(!b)return;
  areaCameraAngle=Number(b.dataset.angle);
- $('pitch').value=String(-(90-areaCameraAngle));
- $('gimbal').value=String(-(90-areaCameraAngle));
+ $('pitch').value=String(-areaCameraAngle);
+ $('gimbal').value=String(-areaCameraAngle);
  $('areaAngleChoices').querySelectorAll('button').forEach(x=>x.classList.toggle('selected',x===b));
  update3DModePanels();if(areaPts.length>=3)buildRoute(false);
 };
 $('gimbal').addEventListener('change',()=>{
  if(type==='3da'){
-  const expected=-(90-areaCameraAngle);
+  const expected=-areaCameraAngle;
   $('gimbal').value=String(expected);
  }
 });
@@ -526,7 +526,7 @@ function buildRoute(fitMap=true){
     }
   }
  }else{
-  const obliquePitch=type==='3da'?-(90-areaCameraAngle):n('pitch',-90);
+  const obliquePitch=type==='3da'?-areaCameraAngle:n('pitch',-90);
   sweepAngles.forEach((a,i)=>makeSweep(a,i,obliquePitch));
   // The optional extra pass is a separate nadir grid for orthomosaic coverage.
   // Oblique cross-grid passes retain the user-selected camera angle.
