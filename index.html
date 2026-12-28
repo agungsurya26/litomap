@@ -456,11 +456,11 @@ function buildRoute(fitMap=true){
    const crossTrackFootprint=footprint/sinA;
    const alongTrackFootprint=footprint*sinA;
    step=Math.max(4,Math.min(spacing,crossTrackFootprint*(1-sideOverlap)));
-   // Jangan memperlebar seluruh bounding box berdasarkan look-offset.
-   // Itu membuat grid membengkak, terutama pada area kecil dan sudut 45°.
-   // Baris dipotong mengikuti poligon; hanya ujung lintasan diberi ekstensi
-   // kecil agar tepi area tetap terliput.
-   const edgeMargin=Math.min(6,Math.max(2,alongTrackFootprint*.08));
+   // 3D Area: setiap jalur miring diperpanjang melewati batas area agar
+   // sisi/dinding bangunan di tepi ikut terlihat dari sudut kamera oblique.
+   // Offset mengikuti geometri kamera: H/tan(sudut dari horizon).
+   // Contoh H=80 m: 45°≈80 m, 60°≈46 m, 70°≈29 m.
+   const edgeMargin=Math.min(altitude*1.5, altitude/Math.tan(angleRad));
    const photoStep=Math.max(2,Math.min(n('speed',8)*Math.max(.5,n('interval',2)),alongTrackFootprint*(1-frontOverlap)));
    for(let y=minV+step/2;y<=maxV;y+=step){
     const xs=[];
@@ -565,7 +565,7 @@ function buildRoute(fitMap=true){
    map.fitBounds(bounds,{padding:[28,28],maxZoom:18,animate:false});
   }
  }
- const mode=type==='3do'?'3D Objek · 3 lingkaran bertingkat':type==='3da'?'3D Area · grid silang diperluas mengikuti sudut kamera':'Peta 2D';
+ const mode=type==='3do'?'3D Objek · 3 lingkaran bertingkat':type==='3da'?'3D Area · dua grid silang dengan jalur oblique diperpanjang melewati batas area':'Peta 2D';
  status(mode+' dibuat: '+route.length+' waypoint · rotasi '+Math.round(theta*180/Math.PI)+'°'+(type==='3da'?' · sudut kamera '+areaCameraAngle+'° dari horizon.':''));
 }
 function drawRoute(){routeLayer.clearLayers();L.polyline(route,{color:'#299f91',weight:4}).addTo(routeLayer);route.forEach((p,i)=>{let marker=L.marker(p,{icon:L.divIcon({className:'',html:'<div class="wpt" style="min-width:25px;height:25px;border:2px solid white;border-radius:50%;background:#ed7054;color:white;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 5px #3338">'+(i+1)+'</div>',iconSize:[25,25],iconAnchor:[12,12]}),draggable:true}).bindTooltip('Waypoint '+(i+1)).addTo(routeLayer);marker.on('dragend',e=>{let q=e.target.getLatLng();route[i]=[q.lat,q.lng];drawRoute();calcStats()})})}
